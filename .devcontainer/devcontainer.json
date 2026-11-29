@@ -1,0 +1,20 @@
+{
+  "name": "Catania_WebMap",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
+  },
+  "postCreateCommand": "make setup",
+  "forwardPorts": [5173],
+  "portsAttributes": { "5173": { "label": "Map (Vite dev server)", "onAutoForward": "openBrowser" } },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "redhat.vscode-yaml",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}
