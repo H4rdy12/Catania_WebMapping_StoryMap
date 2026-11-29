@@ -1,0 +1,21 @@
+{
+  "_comment": "Which music plays where. Paths are relative to web/public/. Swap the placeholder files for real tracks with the same names, or point keys at new files.",
+  "volume": 0.6,
+  "crossfade_seconds": 2.5,
+  "zoom": {
+    "_comment": "Below overview_below the whole world shares one theme. Above it, the hex at the centre of the screen decides.",
+    "overview_below": 8.5
+  },
+  "tracks": {
+    "overview":   { "file": "music/overview.mp3",   "title": "The Hexlands" },
+    "sea":        { "file": "music/sea.mp3",        "title": "Coastal Waters" },
+    "deep_sea":   { "file": "music/sea.mp3",        "title": "Open Sea" },
+    "world_edge": { "file": "music/world_edge.mp3", "title": "The Edge of the World" },
+    "forest":     { "file": "music/forest.mp3",     "title": "Greenwood" },
+    "pasture":    { "file": "music/pasture.mp3",    "title": "Shepherd's Downs" },
+    "fields":     { "file": "music/fields.mp3",     "title": "Harvest Fields" },
+    "hills":      { "file": "music/hills.mp3",      "title": "Brickmakers' Hills" },
+    "mountains":  { "file": "music/mountains.mp3",  "title": "High Peaks" },
+    "desert":     { "file": "music/desert.mp3",     "title": "The Barrens" }
+  }
+}

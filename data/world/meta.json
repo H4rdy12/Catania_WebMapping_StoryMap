@@ -1,0 +1,26 @@
+{
+  "name": "The Hexlands",
+  "seed": 42,
+  "bounds": [
+    -1.983808,
+    -1.145276,
+    2.100502,
+    1.145276
+  ],
+  "center": [
+    -0.0,
+    -0.0
+  ],
+  "minzoom": 6,
+  "maxzoom": 16,
+  "initial_zoom": 8,
+  "layers": [
+    "coast_bands",
+    "hexes",
+    "labels",
+    "land",
+    "ports",
+    "tokens",
+    "world_edge"
+  ]
+}

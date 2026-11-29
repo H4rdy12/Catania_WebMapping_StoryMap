@@ -1,0 +1,11 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"id":"port_0","kind":"generic","ratio":"3:1","label":"3:1","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[-0.303406,-0.525507]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_1","kind":"generic","ratio":"3:1","label":"3:1","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[0.163372,-0.525507]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_2","kind":"brick","ratio":"2:1","label":"2:1 Brick","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[0.4201,-0.323392]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_3","kind":"wood","ratio":"2:1","label":"2:1 Wood","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[0.606812,0.0]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_4","kind":"ore","ratio":"2:1","label":"2:1 Ore","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[0.373423,0.404239]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_5","kind":"generic","ratio":"3:1","label":"3:1","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[0.070017,0.525507]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_6","kind":"generic","ratio":"3:1","label":"3:1","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[-0.303406,0.525507]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_7","kind":"grain","ratio":"2:1","label":"2:1 Grain","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[-0.490117,0.202121]},"tippecanoe":{"minzoom":9}},
+{"type":"Feature","properties":{"id":"port_8","kind":"wool","ratio":"2:1","label":"2:1 Wool","story_id":null,"minzoom":9},"geometry":{"type":"Point","coordinates":[-0.490117,-0.202121]},"tippecanoe":{"minzoom":9}}
+]}

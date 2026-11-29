@@ -38,3 +38,12 @@ html, body { margin: 0; height: 100%; background: #1f4e66; }
 .atlas-popup .maplibregl-popup-tip { border-top-color: var(--ink); border-bottom-color: var(--ink); }
 .card h3 { margin: 0 0 6px; font-size: 16px; border-bottom: 1px solid var(--parchment-dark); padding-bottom: 4px; }
 .card p { margin: 0; font-size: 13px; line-height: 1.5; }
+
+/* Music button */
+.music-ctrl button {
+  font: 13px Georgia, serif; padding: 6px 10px; cursor: pointer;
+  background: var(--parchment); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 4px;
+  max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.music-ctrl button.is-on { background: var(--ink); color: var(--parchment); }

@@ -81,6 +81,23 @@ For this world's size: the whole board fits a laptop screen at about **z8**, the
 fills it at about **z9–10**, and town detail will live at **z15+**. The zoom badge in the
 bottom-right shows the current zoom. Add `?debug` to the URL to see tile boundaries.
 
+## Music
+
+Click **♪ Play music** (top-right). Browsers only allow sound after a click. The
+track then follows the view, crossfading as it changes:
+
+- **Zoomed out** (below `zoom.overview_below` in `config/music.json`): the overview theme.
+- **Zoomed in:** the hex at the centre of the screen picks the track by terrain
+  (forest, desert…) or zone (sea, edge of the world).
+- **Data override:** any feature under the centre with a `music` property wins, so
+  towns, dungeons or special regions can set their own theme from the data.
+
+Tracks live in `web/public/music/`. The ones included are synthesised placeholders
+(`scripts/make_placeholder_music.py`). Replace them with real tracks using the same
+file names, or edit `config/music.json`. Keep each file small (64–128 kbps MP3,
+1–3 minutes, made to loop), and check each track's licence before publishing.
+Creative Commons BY tracks need a credit, for example in the map's attribution.
+
 ## Deploying to GitHub Pages
 
 1. Push to GitHub.

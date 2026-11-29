@@ -6,6 +6,8 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Protocol } from 'pmtiles';
 
 import palette from '../../config/palette.json';
+import musicConfig from '../../config/music.json';
+import { MusicControl, MusicPlayer, pickTrack } from './music.js';
 import { buildStyle } from './style.js';
 import './app.css';
 
@@ -61,7 +63,20 @@ async function init() {
 
   setupHover(map);
   setupPopups(map);
+  setupMusic(map);
   window.map = map; // for poking at in the browser console
+}
+
+function setupMusic(map) {
+  let control;
+  const player = new MusicPlayer(musicConfig, asset, () => control?.render());
+  control = new MusicControl(player);
+  map.addControl(control, 'top-right');
+
+  // Re-pick the track whenever the view settles (after a pan, zoom or fly-to).
+  const update = () => player.play(pickTrack(map, musicConfig));
+  map.on('moveend', update);
+  map.on('idle', update); // first load, and once new tiles have rendered
 }
 
 function setupHover(map) {
