@@ -5,6 +5,7 @@
 # (rivers.geojson -> "rivers"), and each folder becomes one .pmtiles archive:
 #   data/world/  -> web/public/tiles/world.pmtiles   (z4-14)
 #   data/towns/  -> web/public/tiles/towns.pmtiles   (z13-17, once it exists)
+#   data/terrain/dem.tif -> web/public/tiles/terrain.pmtiles (raster DEM, z5-12)
 #
 # Per-feature minzoom comes from the "tippecanoe": {"minzoom": N} hint that
 # the pipeline writes on each feature.
@@ -46,6 +47,12 @@ build_archive () {
 
 build_archive world 4 14
 build_archive towns 13 17
+
+# Raster height map -> terrain.pmtiles (Python, no extra CLI tools needed)
+if [ -f "$ROOT/data/terrain/dem.tif" ]; then
+  echo "building terrain.pmtiles from data/terrain/dem.tif"
+  "${PYTHON:-python3}" "$ROOT/pipeline/build_terrain_tiles.py"
+fi
 
 # The web app reads bounds/centre/zooms from here.
 cp "$ROOT/data/world/meta.json" "$OUT/meta.json"

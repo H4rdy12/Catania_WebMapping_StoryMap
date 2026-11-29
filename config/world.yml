@@ -41,6 +41,32 @@ number_tokens: [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12]
 # Ports placed on the coastal sea ring. "generic" = 3:1, anything else = 2:1 for that resource.
 ports: [generic, generic, generic, generic, wood, brick, wool, grain, ore]
 
+# Terrain generation: turns the hex board into a realistic height map.
+terrain:
+  resolution_m: 50        # height-map pixel size. 50 m is good to ~z12; smaller = slower + bigger tiles
+  margin_m: 25000         # sea around the island included in the height map
+  jitter: 0.25            # how far region centres wander from hex centres (fraction of hex size)
+  warp_m: 10000           # how much region borders wiggle
+  warp_scale_m: 16000     # size of those wiggles
+  blend_m: 3000           # how smoothly heights blend between neighbouring regions
+  bays_m: 22000           # how far the coast is pushed into bays / out into peninsulas
+  bay_scale_m: 22000      # size of bays and peninsulas
+  coast_noise_m: 3000     # how ragged the shore is (coves, small headlands, islets)
+  coast_scale_m: 7000     # size of coves and small headlands
+  coastal_plain_m: 6000   # distance over which land rises from the shore to full height
+  shelf_m: 12000          # distance over which the sea deepens from the shore
+  detail_scale_m: 9000    # size of rolling landforms
+  ridge_scale_m: 11000    # spacing of mountain ridges
+  sea_depth_m: 200        # depth of the open sea
+  # Per-terrain heights in metres: base level, extra relief, and how much of the relief is ridged (0-1).
+  biomes:
+    forest:    { base: 120, relief: 180,  ridged: 0.0 }
+    pasture:   { base: 60,  relief: 110,  ridged: 0.0 }
+    fields:    { base: 25,  relief: 25,   ridged: 0.0 }
+    hills:     { base: 200, relief: 350,  ridged: 0.35 }
+    mountains: { base: 500, relief: 1900, ridged: 1.0 }
+    desert:    { base: 90,  relief: 70,   ridged: 0.0 }
+
 # Which resource each terrain produces (used for port names and popups).
 resources:
   forest: wood
@@ -55,10 +81,15 @@ resources:
 # the island fills it at ~z9-10, and town-level detail will live at z15+.
 minzoom:
   hexes: 4
+  regions: 4
   land: 4
+  islets: 9
   world_edge: 4
   labels_island: 4
   coast_bands: 7
+  bathymetry: 8
+  contours_index: 10
+  contours: 11
   ports: 9
   tokens: 9
   labels_region: 9

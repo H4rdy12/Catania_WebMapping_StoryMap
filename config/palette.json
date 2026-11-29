@@ -2,17 +2,42 @@
   "_comment": "Every colour on the map is defined here. The web app builds its MapLibre style from this file.",
   "background": "#1f4e66",
   "terrain": {
-    "forest":     { "fill": "#3f6b3a", "outline": "#2c4d29", "label": "Forest" },
-    "pasture":    { "fill": "#9cc46a", "outline": "#6f9447", "label": "Pasture" },
-    "fields":     { "fill": "#e0c25a", "outline": "#b39434", "label": "Fields" },
-    "hills":      { "fill": "#c0714a", "outline": "#8f4f30", "label": "Hills" },
-    "mountains":  { "fill": "#8e8b86", "outline": "#625f5b", "label": "Mountains" },
-    "desert":     { "fill": "#e8d6a4", "outline": "#bfa975", "label": "Desert" }
+    "forest": {
+      "fill": "#3f6b3a",
+      "outline": "#2c4d29",
+      "label": "Forest"
+    },
+    "pasture": {
+      "fill": "#9cc46a",
+      "outline": "#6f9447",
+      "label": "Pasture"
+    },
+    "fields": {
+      "fill": "#e0c25a",
+      "outline": "#b39434",
+      "label": "Fields"
+    },
+    "hills": {
+      "fill": "#c0714a",
+      "outline": "#8f4f30",
+      "label": "Hills"
+    },
+    "mountains": {
+      "fill": "#8e8b86",
+      "outline": "#625f5b",
+      "label": "Mountains"
+    },
+    "desert": {
+      "fill": "#e8d6a4",
+      "outline": "#bfa975",
+      "label": "Desert"
+    }
   },
   "water": {
-    "sea":        "#3a7d9c",
-    "deep_sea":   "#1f4e66",
-    "coast_band": "#cfe8ef"
+    "sea": "#3a7d9c",
+    "deep_sea": "#1f4e66",
+    "coast_band": "#d6ecf3",
+    "bathymetry": "#d6ecf3"
   },
   "world_edge": {
     "fill": "#0d1b24",
@@ -36,5 +61,80 @@
     "halo": "#f3e7c9",
     "sea_text": "#d9eef5"
   },
-  "highlight": "#ffffff"
+  "highlight": "#ffffff",
+  "relief": {
+    "_comment": "Height (m) -> colour, drawn from the height map. Below 0 is sea.",
+    "stops": [
+      [
+        -200,
+        "#1f4e66"
+      ],
+      [
+        -150,
+        "#245a78"
+      ],
+      [
+        -50,
+        "#2d6e90"
+      ],
+      [
+        -10,
+        "#4a90b2"
+      ],
+      [
+        -1,
+        "#86bfd4"
+      ],
+      [
+        0,
+        "#9fb87e"
+      ],
+      [
+        80,
+        "#b4c48a"
+      ],
+      [
+        250,
+        "#cfc896"
+      ],
+      [
+        500,
+        "#c9ad80"
+      ],
+      [
+        900,
+        "#b08d6a"
+      ],
+      [
+        1400,
+        "#9a8a7e"
+      ],
+      [
+        1800,
+        "#c9c4be"
+      ],
+      [
+        2100,
+        "#f4f2ee"
+      ],
+      [
+        2600,
+        "#ffffff"
+      ]
+    ]
+  },
+  "hillshade": {
+    "shadow": "#2e2418",
+    "highlight": "#fffaf0",
+    "accent": "#4a3c2c"
+  },
+  "region": {
+    "tint_opacity": 0.28,
+    "border": "#3b3022"
+  },
+  "contour": {
+    "line": "#6b5136",
+    "index": "#5a4029",
+    "label": "#5a4029"
+  }
 }

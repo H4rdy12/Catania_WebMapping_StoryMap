@@ -1,13 +1,15 @@
-# Catania WebMapping | Story Map | Fun Project
+# Hex World Atlas
 
 A Catan-inspired fantasy world, generated with Python, tiled as
 [PMTiles](https://docs.protomaps.com/pmtiles/) and shown as a zoomable
 [MapLibre GL JS](https://maplibre.org/) story map. It's meant to grow into a D&D
 campaign map: zoom into settlements, click places, read the story.
 
-**Current stage: 1. Basic hex board.** It has a 19-hex island, a coastal sea ring
-with 9 ports, open sea, and "the edge of the world" on the west and east.
-Clicking a hex shows its name, terrain, resource and number.
+**Current stage: 2. Realistic terrain.** The 19-hex Catan board is now a hidden
+plan. From it the pipeline generates a height map, which gives organic regions,
+a coastline with bays, coves and islets, shaded relief, contours and sea depths.
+Ports sit on the real coast, "the edge of the world" frames the west and east,
+and clicking a region shows its name, terrain, resource and number.
 
 ## Quick start
 
@@ -44,11 +46,12 @@ Run `make help` to list all the tasks.
 ## How it fits together
 
 ```
-config/world.yml ──► pipeline/build_world.py ──► data/world/*.geojson  (one file per layer)
+config/world.yml ──► pipeline/build_world.py ──► data/terrain/dem.tif   (height map)
+                                             └─► data/world/*.geojson  (one file per layer)
 config/palette.json                                     │
-        │                                   scripts/build_tiles.sh (tippecanoe)
+        │                         scripts/build_tiles.sh (tippecanoe + build_terrain_tiles.py)
         │                                               ▼
-        └──────────► web/src/style.js ◄──── web/public/tiles/world.pmtiles
+        └──────────► web/src/style.js ◄──── web/public/tiles/world.pmtiles + terrain.pmtiles
                             │
                      MapLibre map (Vite) ──► dist/ ──► GitHub Pages
 ```
@@ -65,7 +68,30 @@ config/palette.json                                     │
 
 ### Layers in `world.pmtiles`
 
-`hexes`, `land`, `coast_bands`, `world_edge`, `ports`, `tokens`, `labels`
+`hexes`, `regions`, `land`, `coast_bands`, `bathymetry`, `contours`, `world_edge`,
+`ports`, `tokens`, `labels`
+
+`terrain.pmtiles` holds the height map as Terrarium-encoded PNG tiles (z5–12). MapLibre
+draws it with a `color-relief` layer (colours by height, set in `palette.json`) and a
+`hillshade` layer.
+
+## How the terrain is made
+
+All the code is in `pipeline/worldgen/terrain.py`, and the settings are under `terrain:` in `config/world.yml`.
+
+1. **Organic regions.** Each hex centre is jittered (`jitter`). Every pixel is pushed
+   around by smooth noise (`warp_m`, `warp_scale_m`) before being assigned to the
+   nearest centre. The result is the hex layout with wiggly borders.
+2. **Coastline.** The shore starts at the land/sea hex border. Large, smooth noise then
+   pushes stretches of coast in and out (`bays_m`, `bay_scale_m`), and finer noise adds
+   coves and islets (`coast_noise_m`, `coast_scale_m`).
+3. **Heights.** Each terrain has a base height, extra relief and a "ridged" share, set
+   in `biomes:`. These are blended across borders (`blend_m`). Layered noise adds
+   rolling land, and ridged noise adds mountain crests and valleys. Land rises over
+   `coastal_plain_m` from the shore, and the sea deepens over `shelf_m`.
+
+Generation takes about 40 seconds at 50 m resolution. To try settings quickly, set
+`resolution_m: 150`, which runs in a few seconds. Open `data/terrain/dem.tif` in QGIS to inspect it.
 
 ## How zoom works (what appears when)
 
@@ -110,8 +136,8 @@ Generated data and tiles are never committed; CI rebuilds them from the code and
 ## Roadmap
 
 1. ~~Hex island, sea and world edge, with zooming~~ ✅
-2. Softened, organic region borders (jittered Voronoi with noise-warped edges) and a height map (DEM) shown as hillshade (`terrain.pmtiles`)
-3. Coastline (coves, headlands, beaches) and rivers derived from the DEM
+2. ~~Organic regions, height map, coastline, relief, hillshade, contours~~ ✅
+3. Rivers and lakes from the height map (flow direction and accumulation), plus beaches and cliffs
 4. Woodland, glaciers, volcanoes and dunes, each with ranks and textures
 5. Settlements (suitability analysis), least-cost roads, and basic and specialist ports
 6. First detailed town in `towns.pmtiles`, with clickable story popups

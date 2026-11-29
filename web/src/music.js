@@ -4,7 +4,8 @@
 //   1. Zoomed out below `zoom.overview_below`  -> "overview"
 //   2. Any feature under the screen centre with a `music` property wins
 //      (lets towns, dungeons or special regions set their own theme from the data)
-//   3. Otherwise the hex under the centre: its terrain (forest, desert...) or zone (sea, world_edge)
+//   3. Otherwise the region under the centre (its terrain: forest, desert...), or out
+//      at sea the hex board's zone (sea, deep_sea, world_edge)
 //
 // Audio runs through the Web Audio API (GainNode per track) so fades also work on
 // iOS, where <audio>.volume is ignored. Browsers only allow sound after a click,
@@ -19,10 +20,10 @@ export function pickTrack(map, cfg) {
   const override = features.find((f) => f.properties.music && cfg.tracks[f.properties.music]);
   if (override) return override.properties.music;
 
+  // Land: the region's terrain. Sea / edge of the world: the hex board's zone.
+  const region = features.find((f) => f.layer.id === 'regions-fill');
   const hex = features.find((f) => f.layer.id === 'hex-fill');
-  if (!hex) return 'overview';
-  const { zone, terrain } = hex.properties;
-  const key = zone === 'land' ? terrain : zone;
+  const key = region ? region.properties.terrain : hex?.properties.zone === 'land' ? 'sea' : hex?.properties.zone;
   return cfg.tracks[key] ? key : 'overview';
 }
 

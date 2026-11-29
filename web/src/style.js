@@ -1,6 +1,6 @@
 // Builds the MapLibre style from config/palette.json.
 // Each layer's `minzoom` here controls *drawing*; the tippecanoe hints in the
-// data control what's *in the tiles*. See docs in README → "How zoom works".
+// data control what's *in the tiles*. See README → "How zoom works".
 
 const FONT_REGULAR = ['Noto Sans Regular'];
 const FONT_ITALIC = ['Noto Sans Italic'];
@@ -10,6 +10,7 @@ const FONT_BOLD = ['Noto Sans Medium'];
 const GLYPHS = 'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf';
 
 const z = (...stops) => ['interpolate', ['linear'], ['zoom'], ...stops];
+const TRANSPARENT = 'rgba(0,0,0,0)';
 
 function terrainColour(palette, key) {
   const pairs = Object.entries(palette.terrain).flatMap(([t, v]) => [t, v[key]]);
@@ -17,14 +18,7 @@ function terrainColour(palette, key) {
 }
 
 export function buildStyle(palette, tilesUrl) {
-  const hexFill = [
-    'match', ['get', 'zone'],
-    'land', terrainColour(palette, 'fill'),
-    'sea', palette.water.sea,
-    'deep_sea', palette.water.deep_sea,
-    'world_edge', palette.world_edge.fill,
-    '#ff00ff',
-  ];
+  const relief = palette.relief.stops.flatMap(([h, c]) => [h, c]);
 
   return {
     version: 8,
@@ -36,14 +30,117 @@ export function buildStyle(palette, tilesUrl) {
         url: `pmtiles://${tilesUrl('world')}`,
         promoteId: 'id', // lets us use feature-state (hover highlight) with our own ids
       },
+      terrain: {
+        type: 'raster-dem',
+        url: `pmtiles://${tilesUrl('terrain')}`,
+        encoding: 'terrarium',
+        tileSize: 256,
+      },
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': palette.background } },
 
-      // --- base board -------------------------------------------------------
+      // --- relief from the height map --------------------------------------------
       {
+        id: 'terrain-relief', type: 'color-relief', source: 'terrain',
+        paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...relief] },
+      },
+      {
+        // Biome tint over the relief: green woods, golden fields, sandy desert...
+        id: 'regions-fill', type: 'fill', source: 'world', 'source-layer': 'regions',
+        paint: {
+          'fill-color': terrainColour(palette, 'fill'),
+          'fill-opacity': ['match', ['get', 'terrain'], 'mountains', 0.05, palette.region.tint_opacity],
+        },
+      },
+      {
+        id: 'terrain-hillshade', type: 'hillshade', source: 'terrain',
+        paint: {
+          'hillshade-shadow-color': palette.hillshade.shadow,
+          'hillshade-highlight-color': palette.hillshade.highlight,
+          'hillshade-accent-color': palette.hillshade.accent,
+          'hillshade-exaggeration': z(6, 0.65, 10, 0.5, 13, 0.35),
+        },
+      },
+
+      // --- sea ----------------------------------------------------------------------
+      {
+        id: 'bathymetry', type: 'line', source: 'world', 'source-layer': 'bathymetry',
+        paint: {
+          'line-color': palette.water.bathymetry,
+          'line-width': z(8, 0.5, 13, 1.2),
+          'line-opacity': ['match', ['get', 'depth'], 10, 0.35, 50, 0.22, 0.12],
+          'line-dasharray': [4, 3],
+        },
+      },
+      {
+        id: 'coast-bands', type: 'line', source: 'world', 'source-layer': 'coast_bands',
+        paint: {
+          'line-color': palette.water.coast_band,
+          'line-width': z(7, 0.5, 12, 1.5),
+          'line-opacity': ['match', ['get', 'band'], 0, 0.5, 1, 0.3, 0.15],
+        },
+      },
+
+      // --- contours -----------------------------------------------------------------
+      {
+        id: 'contours', type: 'line', source: 'world', 'source-layer': 'contours',
+        paint: {
+          'line-color': ['case', ['get', 'index'], palette.contour.index, palette.contour.line],
+          // Zoom must be the outer expression; the index/normal choice goes inside each stop.
+          'line-width': z(10, ['case', ['get', 'index'], 0.6, 0.3], 14, ['case', ['get', 'index'], 1.4, 0.8]),
+          'line-opacity': ['case', ['get', 'index'], 0.55, 0.35],
+        },
+      },
+      {
+        id: 'contour-labels', type: 'symbol', source: 'world', 'source-layer': 'contours',
+        minzoom: 12,
+        filter: ['get', 'index'],
+        layout: {
+          'symbol-placement': 'line',
+          'text-field': ['concat', ['to-string', ['get', 'elevation']], ' m'],
+          'text-font': FONT_REGULAR,
+          'text-size': 10,
+          'symbol-spacing': 350,
+        },
+        paint: {
+          'text-color': palette.contour.label,
+          'text-halo-color': 'rgba(255,250,240,0.7)',
+          'text-halo-width': 1.2,
+        },
+      },
+
+      // --- coast, regions, board ---------------------------------------------------
+      {
+        id: 'coastline', type: 'line', source: 'world', 'source-layer': 'land',
+        paint: { 'line-color': palette.coastline, 'line-width': z(5, 0.8, 10, 1.8, 14, 3) },
+      },
+      {
+        id: 'region-borders', type: 'line', source: 'world', 'source-layer': 'regions',
+        minzoom: 8,
+        paint: {
+          'line-color': palette.region.border,
+          'line-width': z(8, 0.6, 12, 1.5),
+          'line-opacity': 0.45,
+          'line-dasharray': [3, 2],
+        },
+      },
+      {
+        // The original hex board, as a faint "game board" overlay. Also used for
+        // world-edge fill and by the music picker (sea / edge zones).
         id: 'hex-fill', type: 'fill', source: 'world', 'source-layer': 'hexes',
-        paint: { 'fill-color': hexFill },
+        paint: {
+          'fill-color': ['match', ['get', 'zone'], 'world_edge', palette.world_edge.fill, TRANSPARENT],
+        },
+      },
+      {
+        id: 'hex-grid', type: 'line', source: 'world', 'source-layer': 'hexes',
+        filter: ['!=', ['get', 'zone'], 'world_edge'],
+        paint: {
+          'line-color': palette.hex_grid,
+          'line-width': z(5, 0.3, 10, 0.8, 14, 1.5),
+          'line-opacity': z(6, 0.08, 10, 0.04),
+        },
       },
       {
         id: 'world-edge-glow', type: 'line', source: 'world', 'source-layer': 'world_edge',
@@ -55,38 +152,15 @@ export function buildStyle(palette, tilesUrl) {
         },
       },
       {
-        id: 'coast-bands', type: 'line', source: 'world', 'source-layer': 'coast_bands',
-        minzoom: 7,
-        paint: {
-          'line-color': palette.water.coast_band,
-          'line-width': z(7, 0.5, 12, 2),
-          'line-opacity': ['match', ['get', 'band'], 0, 0.55, 1, 0.35, 0.18],
-        },
-      },
-      {
-        id: 'hex-grid', type: 'line', source: 'world', 'source-layer': 'hexes',
-        filter: ['!=', ['get', 'zone'], 'world_edge'],
-        paint: {
-          'line-color': ['match', ['get', 'zone'], 'land', terrainColour(palette, 'outline'), palette.hex_grid],
-          'line-width': z(5, 0.3, 10, 1.2, 14, 2.5),
-          'line-opacity': ['match', ['get', 'zone'], 'land', 0.9, 0.15],
-        },
-      },
-      {
-        id: 'coastline', type: 'line', source: 'world', 'source-layer': 'land',
-        paint: { 'line-color': palette.coastline, 'line-width': z(5, 1, 10, 3, 14, 5) },
-      },
-      {
-        id: 'hex-hover', type: 'line', source: 'world', 'source-layer': 'hexes',
-        filter: ['==', ['get', 'zone'], 'land'],
+        id: 'region-hover', type: 'line', source: 'world', 'source-layer': 'regions',
         paint: {
           'line-color': palette.highlight,
-          'line-width': z(6, 2, 12, 5),
-          'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 1, 0],
+          'line-width': z(6, 2, 12, 4),
+          'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.9, 0],
         },
       },
 
-      // --- ports ------------------------------------------------------------
+      // --- ports ------------------------------------------------------------------
       {
         id: 'ports-circle', type: 'circle', source: 'world', 'source-layer': 'ports',
         minzoom: 9,
@@ -114,7 +188,7 @@ export function buildStyle(palette, tilesUrl) {
         },
       },
 
-      // --- number tokens ------------------------------------------------------
+      // --- number tokens ----------------------------------------------------------
       {
         id: 'tokens-circle', type: 'circle', source: 'world', 'source-layer': 'tokens',
         minzoom: 9,
@@ -122,7 +196,8 @@ export function buildStyle(palette, tilesUrl) {
           'circle-color': palette.token.fill,
           'circle-stroke-color': palette.token.stroke,
           'circle-stroke-width': 1.5,
-          'circle-radius': z(9, 9, 12, 22, 14, 40),
+          'circle-radius': z(9, 9, 12, 18, 14, 26),
+          'circle-opacity': 0.92,
         },
       },
       {
@@ -136,7 +211,7 @@ export function buildStyle(palette, tilesUrl) {
             ['match', ['get', 'pips'], 1, '•', 2, '••', 3, '•••', 4, '••••', '•••••'], { 'font-scale': 0.6 },
           ],
           'text-font': FONT_BOLD,
-          'text-size': z(9, 11, 12, 22, 14, 40),
+          'text-size': z(9, 11, 12, 18, 14, 26),
           'text-line-height': 0.9,
           'text-allow-overlap': true,
         },
@@ -145,7 +220,7 @@ export function buildStyle(palette, tilesUrl) {
         },
       },
 
-      // --- labels ---------------------------------------------------------------
+      // --- labels -------------------------------------------------------------------
       {
         id: 'labels-region', type: 'symbol', source: 'world', 'source-layer': 'labels',
         minzoom: 9,
@@ -153,8 +228,11 @@ export function buildStyle(palette, tilesUrl) {
         layout: {
           'text-field': ['get', 'name'],
           'text-font': FONT_ITALIC,
-          'text-size': z(9, 10, 12, 16, 14, 22),
+          'text-size': z(9, 10, 12, 15, 14, 20),
           'text-max-width': 8,
+          // Sits just below the token at the same point; grows with the token.
+          'text-offset': z(9, ['literal', [0, 1.6]], 12, ['literal', [0, 2.2]], 14, ['literal', [0, 2.4]]),
+          'text-anchor': 'top',
           'symbol-sort-key': ['get', 'rank'],
         },
         paint: {

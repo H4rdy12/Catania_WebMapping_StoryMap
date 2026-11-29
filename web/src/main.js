@@ -33,7 +33,7 @@ async function init() {
   document.getElementById('world-name').textContent = meta.name;
 
   const [minx, miny, maxx, maxy] = meta.bounds;
-   const worldBounds = [[minx, miny], [maxx, maxy]];
+  const worldBounds = [[minx, miny], [maxx, maxy]];
 
   const map = new maplibregl.Map({
     container: 'map',
@@ -48,7 +48,7 @@ async function init() {
     hash: true, // URL keeps zoom/position — handy for sharing a spot
   });
 
-    // Hard zoom-out limit: the zoom at which the world exactly fills the screen.
+  // Hard zoom-out limit: the zoom at which the world exactly fills the screen.
   // Recalculated when the window changes size.
   const lockMinZoom = () => {
     map.setMinZoom(null);
@@ -56,7 +56,7 @@ async function init() {
     map.setMinZoom(Math.max(meta.minzoom, fit.zoom));
   };
   lockMinZoom();
-  map.on('resize', lockMinZoom);  
+  map.on('resize', lockMinZoom);
 
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
@@ -91,24 +91,19 @@ function setupMusic(map) {
 function setupHover(map) {
   let hovered = null;
   const clear = () => {
-    if (hovered !== null) map.setFeatureState({ source: 'world', sourceLayer: 'hexes', id: hovered }, { hover: false });
+    if (hovered !== null) map.setFeatureState({ source: 'world', sourceLayer: 'regions', id: hovered }, { hover: false });
     hovered = null;
   };
-  map.on('mousemove', 'hex-fill', (e) => {
+  map.on('mousemove', 'regions-fill', (e) => {
     const f = e.features[0];
-    if (f.properties.zone !== 'land') {
-      clear();
-      map.getCanvas().style.cursor = '';
-      return;
-    }
     if (hovered !== f.id) {
       clear();
       hovered = f.id;
-      map.setFeatureState({ source: 'world', sourceLayer: 'hexes', id: hovered }, { hover: true });
+      map.setFeatureState({ source: 'world', sourceLayer: 'regions', id: hovered }, { hover: true });
     }
     map.getCanvas().style.cursor = 'pointer';
   });
-  map.on('mouseleave', 'hex-fill', () => {
+  map.on('mouseleave', 'regions-fill', () => {
     clear();
     map.getCanvas().style.cursor = '';
   });
@@ -125,9 +120,9 @@ function setupPopups(map) {
       popup.setLngLat(port.geometry.coordinates).setHTML(card(`${p.ratio} Harbour`, what, 'port')).addTo(map);
       return;
     }
-    const [hex] = map.queryRenderedFeatures(e.point, { layers: ['hex-fill'] });
-    if (hex && hex.properties.zone === 'land') {
-      const p = hex.properties;
+    const [region] = map.queryRenderedFeatures(e.point, { layers: ['regions-fill'] });
+    if (region) {
+      const p = region.properties;
       const terrain = palette.terrain[p.terrain]?.label ?? p.terrain;
       const body = [
         `<b>Terrain:</b> ${terrain}`,

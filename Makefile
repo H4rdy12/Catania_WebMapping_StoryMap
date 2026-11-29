@@ -10,11 +10,11 @@ setup: ## Install Python and Node dependencies
 	$(PYTHON) -m pip install -r requirements.txt
 	npm ci
 
-data: ## Generate per-layer GeoJSON into data/world/
+data: ## Generate height map + per-layer GeoJSON (data/terrain, data/world)
 	$(PYTHON) pipeline/build_world.py
 
 tiles: data ## Build PMTiles into web/public/tiles/ (needs tippecanoe)
-	bash scripts/build_tiles.sh
+	PYTHON=$(PYTHON) bash scripts/build_tiles.sh
 
 dev: ## Run the map locally at http://localhost:5173
 	npm run dev
@@ -34,4 +34,4 @@ lint: ## Lint the Python pipeline
 all: test build ## Test, generate, tile and build everything
 
 clean: ## Remove generated data, tiles and build output
-	rm -rf data/world/*.geojson data/world/meta.json web/public/tiles dist
+	rm -rf data/world/*.geojson data/world/meta.json data/terrain/*.tif web/public/tiles dist
