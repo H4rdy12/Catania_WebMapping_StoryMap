@@ -1,4 +1,4 @@
-# Hex World Atlas
+# Catania WebMapping | Story Map | Fun Project
 
 A Catan-inspired fantasy world, generated with Python, tiled as
 [PMTiles](https://docs.protomaps.com/pmtiles/) and shown as a zoomable
