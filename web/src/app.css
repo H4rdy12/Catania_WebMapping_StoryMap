@@ -6,7 +6,11 @@
 }
 
 html, body { margin: 0; height: 100%; background: #1f4e66; }
-#map { position: absolute; inset: 0; }
+#map { position: absolute; inset: 0; z-index: 0; }
+
+/* Overlays sit above the map canvas. Without an explicit z-index, Safari can
+   paint the WebGL canvas over them at some zoom levels. */
+.title-card, .zoom-badge, .error { z-index: 10; }
 
 .title-card {
   position: absolute; top: 12px; left: 12px; max-width: 320px;
