@@ -33,21 +33,30 @@ async function init() {
   document.getElementById('world-name').textContent = meta.name;
 
   const [minx, miny, maxx, maxy] = meta.bounds;
-  const padX = (maxx - minx) * 0.15;
-  const padY = (maxy - miny) * 0.15;
+   const worldBounds = [[minx, miny], [maxx, maxy]];
 
   const map = new maplibregl.Map({
     container: 'map',
     style: buildStyle(palette, tilesUrl),
-    bounds: [[minx, miny], [maxx, maxy]],
-    fitBoundsOptions: { padding: 20 },
-    maxBounds: [[minx - padX, miny - padY], [maxx + padX, maxy + padY]],
+    bounds: worldBounds,
+    // Hard limit: the view can never show anything outside the world's edges.
+    maxBounds: worldBounds,
     minZoom: meta.minzoom,
     maxZoom: meta.maxzoom,
     renderWorldCopies: false,
     attributionControl: { compact: true, customAttribution: 'A fictional world' },
     hash: true, // URL keeps zoom/position — handy for sharing a spot
   });
+
+    // Hard zoom-out limit: the zoom at which the world exactly fills the screen.
+  // Recalculated when the window changes size.
+  const lockMinZoom = () => {
+    map.setMinZoom(null);
+    const fit = map.cameraForBounds(worldBounds, { padding: 0 });
+    map.setMinZoom(Math.max(meta.minzoom, fit.zoom));
+  };
+  lockMinZoom();
+  map.on('resize', lockMinZoom);  
 
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: false }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
