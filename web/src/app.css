@@ -1,0 +1,40 @@
+:root {
+  --ink: #2b2418;
+  --parchment: #f3e7c9;
+  --parchment-dark: #e2d2ab;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+html, body { margin: 0; height: 100%; background: #1f4e66; }
+#map { position: absolute; inset: 0; }
+
+.title-card {
+  position: absolute; top: 12px; left: 12px; max-width: 320px;
+  padding: 10px 14px; border: 2px solid var(--ink); border-radius: 4px;
+  background: var(--parchment); color: var(--ink);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.title-card h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; }
+.title-card p { margin: 0; font-size: 12px; opacity: 0.8; }
+.title-card code { font-size: 11px; }
+
+.zoom-badge {
+  position: absolute; bottom: 36px; right: 12px; padding: 3px 8px;
+  background: var(--parchment); color: var(--ink); border: 1px solid var(--ink);
+  border-radius: 3px; font: 12px/1.4 ui-monospace, monospace;
+}
+
+.error {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  padding: 16px 20px; background: var(--parchment); border: 2px solid #b3261e; color: #b3261e;
+}
+
+/* Popups styled as parchment cards */
+.atlas-popup .maplibregl-popup-content {
+  background: var(--parchment); color: var(--ink);
+  border: 2px solid var(--ink); border-radius: 4px; padding: 10px 14px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+}
+.atlas-popup .maplibregl-popup-tip { border-top-color: var(--ink); border-bottom-color: var(--ink); }
+.card h3 { margin: 0 0 6px; font-size: 16px; border-bottom: 1px solid var(--parchment-dark); padding-bottom: 4px; }
+.card p { margin: 0; font-size: 13px; line-height: 1.5; }

@@ -1,0 +1,40 @@
+{
+  "_comment": "Every colour on the map is defined here. The web app builds its MapLibre style from this file.",
+  "background": "#1f4e66",
+  "terrain": {
+    "forest":     { "fill": "#3f6b3a", "outline": "#2c4d29", "label": "Forest" },
+    "pasture":    { "fill": "#9cc46a", "outline": "#6f9447", "label": "Pasture" },
+    "fields":     { "fill": "#e0c25a", "outline": "#b39434", "label": "Fields" },
+    "hills":      { "fill": "#c0714a", "outline": "#8f4f30", "label": "Hills" },
+    "mountains":  { "fill": "#8e8b86", "outline": "#625f5b", "label": "Mountains" },
+    "desert":     { "fill": "#e8d6a4", "outline": "#bfa975", "label": "Desert" }
+  },
+  "water": {
+    "sea":        "#3a7d9c",
+    "deep_sea":   "#1f4e66",
+    "coast_band": "#cfe8ef"
+  },
+  "world_edge": {
+    "fill": "#0d1b24",
+    "outline": "#c9b98f"
+  },
+  "coastline": "#2b2418",
+  "hex_grid": "#2b2418",
+  "token": {
+    "fill": "#f3e7c9",
+    "stroke": "#2b2418",
+    "text": "#2b2418",
+    "hot_text": "#b3261e"
+  },
+  "port": {
+    "fill": "#f3e7c9",
+    "stroke": "#2b2418",
+    "text": "#2b2418"
+  },
+  "label": {
+    "text": "#2b2418",
+    "halo": "#f3e7c9",
+    "sea_text": "#d9eef5"
+  },
+  "highlight": "#ffffff"
+}

@@ -1,0 +1,64 @@
+# ---------------------------------------------------------------------------
+# World configuration — the single place to tweak the generated world.
+# Change the seed to get a different shuffle of terrain, numbers and names.
+# ---------------------------------------------------------------------------
+
+name: "The Hexlands"
+seed: 42
+
+# Where the world sits on the real globe. Near 0°,0° keeps Web Mercator
+# distortion negligible. Nothing real is drawn, so this is just an anchor.
+origin:
+  lon: 0.0
+  lat: 0.0
+
+hex:
+  # Circumradius (centre to corner) in metres. 15 km gives an island ~130 km wide.
+  size_m: 15000
+  # Catan boards use pointy-top hexes in rows of 3-4-5-4-3.
+  orientation: pointy
+
+board:
+  land_radius: 2        # hexes from centre that are land (radius 2 = 19 hexes)
+  sea_ring: 1           # rings of coastal sea around the land
+  rows: 11              # total grid rows (odd number, centred on the island)
+  columns: 17           # total grid columns
+  world_edge_columns: 2 # columns at the far left and right that become "the edge of the world"
+
+# Terrain bag for the land hexes (must add up to the land hex count: 19 for radius 2).
+# Keys must exist in config/palette.json.
+terrain_bag:
+  forest: 4
+  pasture: 4
+  fields: 4
+  hills: 3
+  mountains: 3
+  desert: 1
+
+# Number tokens dealt onto every land hex except desert (18 tokens for 18 hexes).
+number_tokens: [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12]
+
+# Ports placed on the coastal sea ring. "generic" = 3:1, anything else = 2:1 for that resource.
+ports: [generic, generic, generic, generic, wood, brick, wool, grain, ore]
+
+# Which resource each terrain produces (used for port names and popups).
+resources:
+  forest: wood
+  pasture: wool
+  fields: grain
+  hills: brick
+  mountains: ore
+  desert: null
+
+# Zoom at which each layer first appears (written onto features as a tippecanoe hint).
+# Rough guide for this world size: the whole board fits a laptop screen at ~z8,
+# the island fills it at ~z9-10, and town-level detail will live at z15+.
+minzoom:
+  hexes: 4
+  land: 4
+  world_edge: 4
+  labels_island: 4
+  coast_bands: 7
+  ports: 9
+  tokens: 9
+  labels_region: 9

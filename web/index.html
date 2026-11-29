@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hex World Atlas</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="map"></div>
+
+    <header class="title-card">
+      <h1 id="world-name">Hex World Atlas</h1>
+      <p>Scroll to zoom · click a hex · add <code>?debug</code> to see tile boundaries</p>
+    </header>
+
+    <div id="zoom" class="zoom-badge">z –</div>
+    <div id="error" class="error" hidden></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
