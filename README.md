@@ -5,7 +5,7 @@ A Catan-inspired fantasy world, generated with Python, tiled as
 [MapLibre GL JS](https://maplibre.org/) story map. It's meant to grow into a D&D
 campaign map: zoom into settlements, click places, read the story.
 
-**Current stage: 2. Realistic terrain.** The 19-hex Catan board is now a hidden
+**Current stage: 6. Transport network and ports.** The 19-hex Catan board is now a hidden
 plan. From it the pipeline generates a height map, which gives organic regions,
 a coastline with bays, coves and islets, shaded relief, contours and sea depths.
 Ports sit on the real coast, "the edge of the world" frames the west and east,
@@ -26,7 +26,7 @@ Everything is preinstalled, including tippecanoe.
 
 ### Option B: on your own machine
 
-You need Python 3.11+, Node 20+ and [tippecanoe](https://github.com/felt/tippecanoe):
+You need Python 3.11+ (TerraTexture requires it), Node 20+ and [tippecanoe](https://github.com/felt/tippecanoe):
 
 - **macOS:** `brew install tippecanoe`
 - **Linux:** build from source (see `.devcontainer/Dockerfile`)
@@ -49,9 +49,9 @@ Run `make help` to list all the tasks.
 config/world.yml ──► pipeline/build_world.py ──► data/terrain/dem.tif   (height map)
                                              └─► data/world/*.geojson  (one file per layer)
 config/palette.json                                     │
-        │                         scripts/build_tiles.sh (tippecanoe + build_terrain_tiles.py)
+        │                         scripts/build_tiles.sh (tippecanoe + render_relief.py)
         │                                               ▼
-        └──────────► web/src/style.js ◄──── web/public/tiles/world.pmtiles + terrain.pmtiles
+        └──────────► web/src/style.js ◄──── web/public/tiles/world.pmtiles + relief.pmtiles
                             │
                      MapLibre map (Vite) ──► dist/ ──► GitHub Pages
 ```
@@ -68,12 +68,24 @@ config/palette.json                                     │
 
 ### Layers in `world.pmtiles`
 
-`hexes`, `regions`, `land`, `coast_bands`, `bathymetry`, `contours`, `world_edge`,
-`ports`, `tokens`, `labels`
+`hexes`, `regions`, `land`, `coast_bands`, `rivers`, `lakes`, `bathymetry`, `contours`,
+`world_edge`, `ports`, `tokens`, `labels`
 
-`terrain.pmtiles` holds the height map as Terrarium-encoded PNG tiles (z5–12). MapLibre
-draws it with a `color-relief` layer (colours by height, set in `palette.json`) and a
-`hillshade` layer.
+`relief.pmtiles` is a pre-rendered image pyramid, built satellite-style: for each zoom level,
+the height map is averaged down to that zoom's pixel size and rendered with
+[TerraTexture](https://github.com/H4rdy12/TerraTexture). Each level combines:
+
+- the palette colours from `relief.stops` in `palette.json`,
+- the biome tints,
+- a hillshade soft-light-blended with profile and planform curvature.
+
+Curvature is calculated per level, so zoomed out you see ranges and valley systems, and
+zoomed in you see individual gullies. The contrast stretches are set once per level across
+the whole island, and tiles are rendered in blocks with overlapping margins, so there are
+no seams. The rendering settings are under `render` in `palette.json`.
+
+`python pipeline/build_terrain_tiles.py` can also export the raw heights as `terrain.pmtiles`,
+for 3D terrain later.
 
 ## How the terrain is made
 
@@ -90,8 +102,68 @@ All the code is in `pipeline/worldgen/terrain.py`, and the settings are under `t
    rolling land, and ridged noise adds mountain crests and valleys. Land rises over
    `coastal_plain_m` from the shore, and the sea deepens over `shelf_m`.
 
-Generation takes about 40 seconds at 50 m resolution. To try settings quickly, set
+4. **Rivers, lakes and erosion** (`worldgen/hydrology.py`, settings under `hydrology:`). This runs on a
+   200 m copy of the height map:
+   - **Filling:** a priority flood from the coast fills pits so every cell drains to the sea.
+   - **Flow:** D8 steepest descent gives each cell's flow direction, and flow accumulation
+     gives the area draining through it.
+   - **Erosion:** every channel cuts a V-shaped valley. Valleys get deeper and wider with
+     a bigger catchment and on higher ground. This is what gives the mountains their
+     ridges and valleys.
+   - **Lakes:** they form in deep hollows, capped at `lake_max_depth_m`.
+   - **Deserts are completely dry.** No rain falls there, and water can't flow through:
+     rivers reaching a desert soak into the sand at its edge. Inside, there are no streams,
+     lakes, valleys or river boats, and towns are oasis towns that rely on deep wells.
+   - **River lines:** these carry their Strahler order, so big rivers appear first and
+     streams appear as you zoom in.
+
+Generation takes about 45 seconds at 50 m resolution. To try settings quickly, set
 `resolution_m: 150`, which runs in a few seconds. Open `data/terrain/dem.tif` in QGIS to inspect it.
+
+## Cities and settlements
+
+The code is in `pipeline/worldgen/settlements.py`. Every rule and building list is in `config/settlements.yml`.
+
+- **Suitability.** Sites are scored on a 100 m grid. The factors are multiplied together:
+  - flat ground across the whole footprint,
+  - fresh water nearby (river or lake; the coast counts for less; a well is the fallback),
+  - not on the river bank,
+  - not too high,
+  - farmland within reach.
+  Cities also want a sheltered harbour or a big river.
+- **Factions** are the six terrain folk. Each has at least one city, at its best city site.
+  Not every region has a city. The best city is the capital, the next two are walled cities
+  and the rest are free towns.
+- **Settlements.** Every region gets at least 3, and up to 5 where the land is good. Every
+  Catan port gets a harbour village beside it.
+- **Building programmes.** These are the brief for the town plans. Every settlement has:
+  - 30+ homes,
+  - a tavern, church, stables, smithy and doctor,
+  - a square with a well,
+  - a market with 5+ stalls.
+
+  Every city has:
+  - 200+ homes, some empty or ruined,
+  - walls and gates by status: the capital has a stone curtain wall and 4 gates; a free
+    town has a timber palisade and 2 gates,
+  - a palace, castle or estate,
+  - a library, university, grand market and barracks,
+  - taverns, betting shops and distilleries,
+  - guilds for the trades of the surrounding land.
+- **Ground levelling.** The height map is smoothed under each footprint, so towns sit on
+  plausible ground and the relief, contours and town plans agree.
+
+Click a city or settlement on the map to see its brief.
+
+## Transport network
+
+There are five tiers: king's roads, major roads, minor roads (lanes), paths (mountain, summit,
+desert and lakeside trails) and water (coastal sea lanes, river boats, lake ferries and ferry
+crossings), plus ports at natural coves. All of it is built by least-cost network analysis over
+the terrain, and every section, crossing and stop has a field ready for a name.
+
+**[docs/transport-network/README.md](docs/transport-network/README.md)** has the hierarchy
+diagrams, symbology table, the maths behind each step, and a tuning guide.
 
 ## How zoom works (what appears when)
 
@@ -137,11 +209,13 @@ Generated data and tiles are never committed; CI rebuilds them from the code and
 
 1. ~~Hex island, sea and world edge, with zooming~~ ✅
 2. ~~Organic regions, height map, coastline, relief, hillshade, contours~~ ✅
-3. Rivers and lakes from the height map (flow direction and accumulation), plus beaches and cliffs
-4. Woodland, glaciers, volcanoes and dunes, each with ranks and textures
-5. Settlements (suitability analysis), least-cost roads, and basic and specialist ports
-6. First detailed town in `towns.pmtiles`, with clickable story popups
-7. Story chapters, a DM/player toggle, self-hosted handwritten fonts and visual polish
+3. ~~Rivers, lakes, valley erosion, TerraTexture relief pyramid~~ ✅
+4. ~~Sites for cities and settlements, with building programmes~~ ✅
+5. 5 m master height map, built in blocks: landform detail (coves/cliffs/beaches, dunes, terraces, rolling pasture), relief pyramid to z15
+6. ~~Transport network: king's, major and minor roads, paths, river boats, lake ferries, ports and sea lanes~~ ✅
+7. Town plans built from each settlement's programme (streets, buildings) in `towns.pmtiles`
+8. Detailed coastline at zoom 16+, and the first town plan in `towns.pmtiles` with clickable story popups
+9. Woodland, fields, quarries, glaciers and volcanoes; story chapters; a DM/player toggle; self-hosted fonts; tiles hosted on R2
 
 ## Notes
 

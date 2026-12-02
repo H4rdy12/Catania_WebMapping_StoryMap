@@ -1,0 +1,1834 @@
+[
+  {
+    "id": "route_kings_site_city_4_site_city_5",
+    "class": "kings_road",
+    "name": null,
+    "kind": "kings_road",
+    "from": "Velley",
+    "to": "Galwyn"
+  },
+  {
+    "id": "route_kings_site_city_2_site_city_4",
+    "class": "kings_road",
+    "name": null,
+    "kind": "kings_road",
+    "from": "Brackford",
+    "to": "Velley"
+  },
+  {
+    "id": "route_kings_site_city_0_site_city_1",
+    "class": "kings_road",
+    "name": null,
+    "kind": "kings_road",
+    "from": "Norhaven",
+    "to": "Holley"
+  },
+  {
+    "id": "route_kings_site_city_2_site_city_1",
+    "class": "kings_road",
+    "name": null,
+    "kind": "kings_road",
+    "from": "Brackford",
+    "to": "Holley"
+  },
+  {
+    "id": "route_kings_site_city_3_site_city_5",
+    "class": "kings_road",
+    "name": null,
+    "kind": "kings_road",
+    "from": "Holdale",
+    "to": "Galwyn"
+  },
+  {
+    "id": "route_major_site_6_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Quelford",
+    "to": null
+  },
+  {
+    "id": "route_major_site_6_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Velwyn",
+    "to": null
+  },
+  {
+    "id": "route_major_site_17_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Kelfell",
+    "to": null
+  },
+  {
+    "id": "route_major_site_6_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Drayby",
+    "to": null
+  },
+  {
+    "id": "route_major_site_4_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Veldale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_18_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Calgarth",
+    "to": null
+  },
+  {
+    "id": "route_major_site_6_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Holfell",
+    "to": null
+  },
+  {
+    "id": "route_major_site_4_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithwick",
+    "to": null
+  },
+  {
+    "id": "route_major_site_11_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Morley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_8_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Normere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_12_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Quelholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_12_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Quelfell",
+    "to": null
+  },
+  {
+    "id": "route_major_site_16_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Morridge",
+    "to": null
+  },
+  {
+    "id": "route_major_site_7_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Lorwick",
+    "to": null
+  },
+  {
+    "id": "route_major_site_12_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Dunley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_11_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Calby",
+    "to": null
+  },
+  {
+    "id": "route_major_site_4_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Sildale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_12_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Brynwick",
+    "to": null
+  },
+  {
+    "id": "route_major_site_16_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Drayridge",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_8",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithmere",
+    "to": "Lorwick"
+  },
+  {
+    "id": "route_major_site_8_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Gildale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_4_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithfell",
+    "to": null
+  },
+  {
+    "id": "route_major_site_18_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Velmere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_17_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Quelgarth",
+    "to": null
+  },
+  {
+    "id": "route_major_site_4_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ravgarth",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Penhaven",
+    "to": null
+  },
+  {
+    "id": "route_major_site_8_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Thornwick",
+    "to": null
+  },
+  {
+    "id": "route_major_site_1_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Holwick",
+    "to": null
+  },
+  {
+    "id": "route_major_site_15_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Draymere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_12_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Harridge",
+    "to": "Quelfell"
+  },
+  {
+    "id": "route_major_site_15_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Velfell",
+    "to": "Velmere"
+  },
+  {
+    "id": "route_major_site_13_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Morhaven",
+    "to": "Quelgarth"
+  },
+  {
+    "id": "route_major_site_15_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Gilwyn",
+    "to": "Velfell"
+  },
+  {
+    "id": "route_major_site_harbour_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithstead",
+    "to": null
+  },
+  {
+    "id": "route_major_site_1_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Elholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Oakwyn",
+    "to": null
+  },
+  {
+    "id": "route_major_site_7_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Fenford",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_5",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Uldale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_18_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Oakridge",
+    "to": null
+  },
+  {
+    "id": "route_major_site_7_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Holmere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_13_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ravmere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Zanmore",
+    "to": null
+  },
+  {
+    "id": "route_major_site_13_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Elgarth",
+    "to": null
+  },
+  {
+    "id": "route_major_site_17_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Quelley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_14_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Marholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_8_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Marridge",
+    "to": "Dunley"
+  },
+  {
+    "id": "route_major_site_18_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Dunbrook",
+    "to": "Oakridge"
+  },
+  {
+    "id": "route_major_site_17_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Marbrook",
+    "to": "Quelley"
+  },
+  {
+    "id": "route_major_site_10_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Kelton",
+    "to": null
+  },
+  {
+    "id": "route_major_site_10_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Penridge",
+    "to": "Draymere"
+  },
+  {
+    "id": "route_major_site_7_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Elby",
+    "to": "Fenford"
+  },
+  {
+    "id": "route_major_site_15_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Hardale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_14_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithholt",
+    "to": "Marholt"
+  },
+  {
+    "id": "route_major_site_harbour_8",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Queldale",
+    "to": "Oakwyn"
+  },
+  {
+    "id": "route_major_site_11_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Yargarth",
+    "to": null
+  },
+  {
+    "id": "route_major_site_3_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ulley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_11",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Zanfell",
+    "to": null
+  },
+  {
+    "id": "route_major_site_10_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ashmere",
+    "to": "Kelton"
+  },
+  {
+    "id": "route_major_site_10_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Thornmere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_10",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Brackton",
+    "to": null
+  },
+  {
+    "id": "route_major_site_13_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Cormore",
+    "to": "Harridge"
+  },
+  {
+    "id": "route_major_site_13_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Dunby",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_7",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ravridge",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Harby",
+    "to": null
+  },
+  {
+    "id": "route_major_site_10_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Velford",
+    "to": "Thornmere"
+  },
+  {
+    "id": "route_major_site_3_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Oakmore",
+    "to": null
+  },
+  {
+    "id": "route_major_site_16_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Thornholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ulstead",
+    "to": null
+  },
+  {
+    "id": "route_major_site_14_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithgarth",
+    "to": "Ithholt"
+  },
+  {
+    "id": "route_major_site_3_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Wynridge",
+    "to": "Ravridge"
+  },
+  {
+    "id": "route_major_site_3_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Silhaven",
+    "to": "Wynridge"
+  },
+  {
+    "id": "route_major_site_harbour_9",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Brackmore",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_7",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ulby",
+    "to": null
+  },
+  {
+    "id": "route_major_site_14_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ithhaven",
+    "to": "Ithgarth"
+  },
+  {
+    "id": "route_major_site_0_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Calwyn",
+    "to": "Brackmore"
+  },
+  {
+    "id": "route_major_site_14_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ulgarth",
+    "to": "Ithhaven"
+  },
+  {
+    "id": "route_major_site_0_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Brackbrook",
+    "to": null
+  },
+  {
+    "id": "route_major_site_0_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Marwyn",
+    "to": "Ravgarth"
+  },
+  {
+    "id": "route_major_site_0_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Holhaven",
+    "to": "Marwyn"
+  },
+  {
+    "id": "route_major_site_port_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Mormere",
+    "to": "Morley"
+  },
+  {
+    "id": "route_major_site_8_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ashley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Marley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_6",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Elley",
+    "to": "Holhaven"
+  },
+  {
+    "id": "route_major_site_port_5",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Penstead",
+    "to": null
+  },
+  {
+    "id": "route_major_site_1_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Holholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_1_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Lorfell",
+    "to": null
+  },
+  {
+    "id": "route_major_site_2_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Ulholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_2_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Morton",
+    "to": null
+  },
+  {
+    "id": "route_major_site_2_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Caldale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_2_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Thornbrook",
+    "to": "Caldale"
+  },
+  {
+    "id": "route_major_site_harbour_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Silgarth",
+    "to": null
+  },
+  {
+    "id": "route_major_site_harbour_6",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Fenmere",
+    "to": null
+  },
+  {
+    "id": "route_major_site_port_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Fendale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_9_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Gilridge",
+    "to": "Ashley"
+  },
+  {
+    "id": "route_major_site_6_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Kelmere",
+    "to": "Fendale"
+  },
+  {
+    "id": "route_major_site_5_1",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Norfell",
+    "to": "Holley"
+  },
+  {
+    "id": "route_major_site_5_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Galdale",
+    "to": null
+  },
+  {
+    "id": "route_major_site_5_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Zanmere",
+    "to": "Norfell"
+  },
+  {
+    "id": "route_major_site_9_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Fenley",
+    "to": null
+  },
+  {
+    "id": "route_major_site_9_3",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Corholt",
+    "to": null
+  },
+  {
+    "id": "route_major_site_5_4",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Kelstead",
+    "to": null
+  },
+  {
+    "id": "route_major_site_9_0",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Wynford",
+    "to": null
+  },
+  {
+    "id": "route_major_site_5_2",
+    "class": "major_road",
+    "name": null,
+    "kind": "major_road",
+    "from": "Mardale",
+    "to": null
+  },
+  {
+    "id": "route_minor_site_13_0_site_17_3",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Ravmere",
+    "to": "Quelgarth"
+  },
+  {
+    "id": "route_minor_site_15_3_site_18_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Velfell",
+    "to": "Calgarth"
+  },
+  {
+    "id": "route_minor_site_10_1_site_10_2",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Kelton",
+    "to": "Ashmere"
+  },
+  {
+    "id": "route_minor_site_3_1_site_3_2",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Oakmore",
+    "to": "Silhaven"
+  },
+  {
+    "id": "route_minor_site_4_1_site_4_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Ravgarth",
+    "to": "Sildale"
+  },
+  {
+    "id": "route_minor_site_11_2_site_15_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Calby",
+    "to": "Draymere"
+  },
+  {
+    "id": "route_minor_site_12_1_site_12_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Harridge",
+    "to": "Dunley"
+  },
+  {
+    "id": "route_minor_site_city_1_site_4_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Holley",
+    "to": "Sildale"
+  },
+  {
+    "id": "route_minor_site_12_1_site_12_3",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Harridge",
+    "to": "Brynwick"
+  },
+  {
+    "id": "route_minor_site_city_2_site_12_2",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Brackford",
+    "to": "Quelfell"
+  },
+  {
+    "id": "route_minor_site_port_4_site_2_2",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Fendale",
+    "to": "Thornbrook"
+  },
+  {
+    "id": "route_minor_site_16_2_site_16_3",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Silby",
+    "to": "Morridge"
+  },
+  {
+    "id": "route_minor_site_10_3_site_10_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Thornmere",
+    "to": "Penridge"
+  },
+  {
+    "id": "route_minor_site_10_1_site_10_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Kelton",
+    "to": "Penridge"
+  },
+  {
+    "id": "route_minor_site_10_0_site_10_2",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Velford",
+    "to": "Ashmere"
+  },
+  {
+    "id": "route_minor_site_12_2_site_12_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Quelfell",
+    "to": "Dunley"
+  },
+  {
+    "id": "route_minor_site_3_1_site_3_4",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Oakmore",
+    "to": "Ulley"
+  },
+  {
+    "id": "route_minor_site_4_0_site_4_1",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Ithfell",
+    "to": "Ravgarth"
+  },
+  {
+    "id": "route_minor_site_7_1_site_8_0",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Elby",
+    "to": "Thornwick"
+  },
+  {
+    "id": "route_minor_site_2_1_site_2_2",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Morton",
+    "to": "Thornbrook"
+  },
+  {
+    "id": "route_minor_site_13_2_site_13_3",
+    "class": "minor_road",
+    "name": null,
+    "kind": "minor_road",
+    "from": "Dunby",
+    "to": "Cormore"
+  },
+  {
+    "id": "route_trail_1_0",
+    "class": "path",
+    "name": null,
+    "kind": "mountain_trail",
+    "from": "Velford",
+    "to": "Kelstead"
+  },
+  {
+    "id": "route_trail_1_1",
+    "class": "path",
+    "name": null,
+    "kind": "mountain_trail",
+    "from": "Kelton",
+    "to": "Lorfell"
+  },
+  {
+    "id": "route_trail_1_2",
+    "class": "path",
+    "name": null,
+    "kind": "mountain_trail",
+    "from": "Ashmere",
+    "to": "Holholt"
+  },
+  {
+    "id": "route_trail_1_3",
+    "class": "path",
+    "name": null,
+    "kind": "mountain_trail",
+    "from": "Thornmere",
+    "to": "Zanmere"
+  },
+  {
+    "id": "route_trail_1_4",
+    "class": "path",
+    "name": null,
+    "kind": "mountain_trail",
+    "from": "Ulholt",
+    "to": "Ulgarth"
+  },
+  {
+    "id": "route_summit_1_0",
+    "class": "path",
+    "name": null,
+    "kind": "summit_trail",
+    "from": "Wynford",
+    "to": "summit_1_0"
+  },
+  {
+    "id": "route_summit_1_1",
+    "class": "path",
+    "name": null,
+    "kind": "summit_trail",
+    "from": "Mardale",
+    "to": "summit_1_1"
+  },
+  {
+    "id": "route_summit_1_2",
+    "class": "path",
+    "name": null,
+    "kind": "summit_trail",
+    "from": "Mardale",
+    "to": "summit_1_2"
+  },
+  {
+    "id": "route_summit_1_3",
+    "class": "path",
+    "name": null,
+    "kind": "summit_trail",
+    "from": "Kelstead",
+    "to": "summit_1_3"
+  },
+  {
+    "id": "route_desert_site_city_5_site_14_1",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Galwyn",
+    "to": "Ithgarth"
+  },
+  {
+    "id": "route_desert_site_city_5_site_14_2",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Galwyn",
+    "to": "Ithhaven"
+  },
+  {
+    "id": "route_desert_site_10_1_site_14_0",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Kelton",
+    "to": "Ithholt"
+  },
+  {
+    "id": "route_desert_site_10_1_site_14_4",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Kelton",
+    "to": "Marholt"
+  },
+  {
+    "id": "route_desert_site_13_1_site_14_2",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Elgarth",
+    "to": "Ithhaven"
+  },
+  {
+    "id": "route_desert_site_13_1_site_14_3",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Elgarth",
+    "to": "Ulgarth"
+  },
+  {
+    "id": "route_desert_site_14_0_site_14_1",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Ithholt",
+    "to": "Ithgarth"
+  },
+  {
+    "id": "route_desert_site_14_0_site_14_4",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Ithholt",
+    "to": "Marholt"
+  },
+  {
+    "id": "route_desert_site_14_1_site_14_2",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Ithgarth",
+    "to": "Ithhaven"
+  },
+  {
+    "id": "route_desert_site_14_1_site_14_3",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Ithgarth",
+    "to": "Ulgarth"
+  },
+  {
+    "id": "route_desert_site_14_2_site_14_3",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Ithhaven",
+    "to": "Ulgarth"
+  },
+  {
+    "id": "route_desert_site_14_4_site_15_1",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Marholt",
+    "to": "Gilwyn"
+  },
+  {
+    "id": "route_desert_site_14_4_site_18_4",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Marholt",
+    "to": "Calgarth"
+  },
+  {
+    "id": "route_desert_site_15_1_site_18_4",
+    "class": "path",
+    "name": null,
+    "kind": "desert_trail",
+    "from": "Gilwyn",
+    "to": "Calgarth"
+  },
+  {
+    "id": "route_lakeside_lake_0",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_0",
+    "to": "lake_0"
+  },
+  {
+    "id": "route_lakeside_link_lake_0",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Morton",
+    "to": "lake_0"
+  },
+  {
+    "id": "route_lakeside_lake_1",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_1",
+    "to": "lake_1"
+  },
+  {
+    "id": "route_lakeside_link_lake_1",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Holhaven",
+    "to": "lake_1"
+  },
+  {
+    "id": "route_lakeside_lake_4",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_4",
+    "to": "lake_4"
+  },
+  {
+    "id": "route_lakeside_link_lake_4",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Holley",
+    "to": "lake_4"
+  },
+  {
+    "id": "route_lakeside_lake_6",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_6",
+    "to": "lake_6"
+  },
+  {
+    "id": "route_lakeside_link_lake_6",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Ithfell",
+    "to": "lake_6"
+  },
+  {
+    "id": "route_lakeside_lake_8",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_8",
+    "to": "lake_8"
+  },
+  {
+    "id": "route_lakeside_link_lake_8",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Normere",
+    "to": "lake_8"
+  },
+  {
+    "id": "route_lakeside_lake_9",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_9",
+    "to": "lake_9"
+  },
+  {
+    "id": "route_lakeside_link_lake_9",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Normere",
+    "to": "lake_9"
+  },
+  {
+    "id": "route_lakeside_lake_10",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_10",
+    "to": "lake_10"
+  },
+  {
+    "id": "route_lakeside_link_lake_10",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Fenford",
+    "to": "lake_10"
+  },
+  {
+    "id": "route_lakeside_lake_11",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_11",
+    "to": "lake_11"
+  },
+  {
+    "id": "route_lakeside_link_lake_11",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Velford",
+    "to": "lake_11"
+  },
+  {
+    "id": "route_lakeside_lake_12",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_12",
+    "to": "lake_12"
+  },
+  {
+    "id": "route_lakeside_link_lake_12",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Morley",
+    "to": "lake_12"
+  },
+  {
+    "id": "route_lakeside_lake_13",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_13",
+    "to": "lake_13"
+  },
+  {
+    "id": "route_lakeside_link_lake_13",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Morley",
+    "to": "lake_13"
+  },
+  {
+    "id": "route_lakeside_lake_14",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_14",
+    "to": "lake_14"
+  },
+  {
+    "id": "route_lakeside_link_lake_14",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Gildale",
+    "to": "lake_14"
+  },
+  {
+    "id": "route_lakeside_lake_15",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_15",
+    "to": "lake_15"
+  },
+  {
+    "id": "route_lakeside_lake_16",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_16",
+    "to": "lake_16"
+  },
+  {
+    "id": "route_lakeside_link_lake_16",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Holmere",
+    "to": "lake_16"
+  },
+  {
+    "id": "route_lakeside_lake_17",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_17",
+    "to": "lake_17"
+  },
+  {
+    "id": "route_lakeside_link_lake_17",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Dunby",
+    "to": "lake_17"
+  },
+  {
+    "id": "route_lakeside_lake_18",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_18",
+    "to": "lake_18"
+  },
+  {
+    "id": "route_lakeside_link_lake_18",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Quelholt",
+    "to": "lake_18"
+  },
+  {
+    "id": "route_lakeside_lake_19",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_19",
+    "to": "lake_19"
+  },
+  {
+    "id": "route_lakeside_link_lake_19",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Hardale",
+    "to": "lake_19"
+  },
+  {
+    "id": "route_lakeside_lake_20",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_20",
+    "to": "lake_20"
+  },
+  {
+    "id": "route_lakeside_link_lake_20",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Cormore",
+    "to": "lake_20"
+  },
+  {
+    "id": "route_lakeside_lake_21",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_21",
+    "to": "lake_21"
+  },
+  {
+    "id": "route_lakeside_link_lake_21",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Brackford",
+    "to": "lake_21"
+  },
+  {
+    "id": "route_lakeside_lake_22",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_22",
+    "to": "lake_22"
+  },
+  {
+    "id": "route_lakeside_link_lake_22",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Gilwyn",
+    "to": "lake_22"
+  },
+  {
+    "id": "route_lakeside_lake_23",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_23",
+    "to": "lake_23"
+  },
+  {
+    "id": "route_lakeside_link_lake_23",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Velfell",
+    "to": "lake_23"
+  },
+  {
+    "id": "route_lakeside_lake_24",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_24",
+    "to": "lake_24"
+  },
+  {
+    "id": "route_lakeside_link_lake_24",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Elgarth",
+    "to": "lake_24"
+  },
+  {
+    "id": "route_lakeside_lake_26",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_26",
+    "to": "lake_26"
+  },
+  {
+    "id": "route_lakeside_link_lake_26",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Galwyn",
+    "to": "lake_26"
+  },
+  {
+    "id": "route_lakeside_lake_27",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_27",
+    "to": "lake_27"
+  },
+  {
+    "id": "route_lakeside_link_lake_27",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Ravmere",
+    "to": "lake_27"
+  },
+  {
+    "id": "route_lakeside_lake_28",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_28",
+    "to": "lake_28"
+  },
+  {
+    "id": "route_lakeside_link_lake_28",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Kelfell",
+    "to": "lake_28"
+  },
+  {
+    "id": "route_lakeside_lake_29",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_29",
+    "to": "lake_29"
+  },
+  {
+    "id": "route_lakeside_link_lake_29",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Velley",
+    "to": "lake_29"
+  },
+  {
+    "id": "route_lakeside_lake_32",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_32",
+    "to": "lake_32"
+  },
+  {
+    "id": "route_lakeside_link_lake_32",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Drayridge",
+    "to": "lake_32"
+  },
+  {
+    "id": "route_lakeside_lake_33",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_33",
+    "to": "lake_33"
+  },
+  {
+    "id": "route_lakeside_lake_34",
+    "class": "path",
+    "kind": "lakeside_walk",
+    "name": null,
+    "from": "lake_34",
+    "to": "lake_34"
+  },
+  {
+    "id": "route_lakeside_link_lake_34",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Quelley",
+    "to": "lake_34"
+  },
+  {
+    "id": "route_river_boat_0",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_1",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_2",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_3",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_4",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_5",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_6",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_7",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_8",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_9",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_10",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_11",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_12",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_13",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_14",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_15",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_16",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_17",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_river_boat_18",
+    "class": "water",
+    "kind": "river_boat",
+    "name": null,
+    "from": null,
+    "to": null
+  },
+  {
+    "id": "route_ferry_lake_4",
+    "class": "water",
+    "kind": "lake_ferry",
+    "name": null,
+    "from": "Holley",
+    "to": "Sildale"
+  },
+  {
+    "id": "route_landing_lake_4_site_4_4",
+    "class": "path",
+    "name": null,
+    "kind": "footpath",
+    "from": "Sildale",
+    "to": "lake_4 landing"
+  },
+  {
+    "id": "route_ferry_lake_11",
+    "class": "water",
+    "kind": "lake_ferry",
+    "name": null,
+    "from": "Velford",
+    "to": "Kelton"
+  },
+  {
+    "id": "route_coastal_lanes",
+    "class": "water",
+    "kind": "sea_lane",
+    "name": null,
+    "from": null,
+    "to": null
+  }
+]

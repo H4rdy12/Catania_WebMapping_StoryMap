@@ -1,0 +1,196 @@
+# ---------------------------------------------------------------------------
+# Settlements and cities: where they go and what they must contain.
+# Read by pipeline/worldgen/settlements.py. The "programme" lists are the brief
+# the town-plan generator will build from later.
+# ---------------------------------------------------------------------------
+
+# --- suitability ---------------------------------------------------------------
+flat_relief_m: 25            # height range across a village footprint that still counts as "flat"
+water_reach_m: 700           # how quickly a site loses appeal away from fresh water
+well_score: 0.08             # the fallback when there is no river, lake or coast nearby (a deep well)
+oasis_score: 0.3             # desert sites: no surface water, so every site relies on a deep well (an oasis)
+flood_buffer_m: 150          # don't build right on the river bank
+comfortable_elevation_m: 350 # above this, sites slowly lose appeal (cold, thin soil)
+elevation_falloff_m: 1400
+farm_reach_m: 3000           # fields/pasture within this distance feed the people
+port_search_m: 6000          # a Catan port's harbour village is placed within this distance of it
+
+# Trade each terrain produces (for city guilds).
+resources: { forest: wood, pasture: wool, fields: grain, hills: brick, mountains: ore, desert: null }
+
+# --- settlements -------------------------------------------------------------------
+settlement:
+  min_per_region: 3          # every region has at least this many
+  max_per_region: 5          # ...and more only where the land is good
+  extra_min_ratio: 0.45      # extra sites must score at least this share of the region's best
+  spacing_m: 3500            # between settlements
+  city_clearance_m: 5000     # between a settlement and a city
+  radius_m: 260              # footprint (30-40 homes, square, market)
+  programme:
+    homes: 30                # at least 30 homes...
+    extra_homes: 12          # ...plus up to this many more
+    market_stalls: 5         # at least 5 stalls...
+    extra_stalls: 3
+    buildings:
+      - tavern
+      - church
+      - stables
+      - smithy
+      - doctor
+      - square_with_well     # small square with a well in the middle
+      - market
+    harbour_extras: [quay, fish_market, net_loft]
+
+# --- cities ------------------------------------------------------------------------------
+city:
+  extra_cities: 0            # cities beyond one per faction (terrain type)
+  spacing_m: 14000           # between cities
+  radius_m: [1300, 1100, 900]  # footprint by tier: capital, walled city, free town
+  tiers: [capital, walled_city, walled_city, free_town, free_town, free_town]
+  derelict_share: [0.08, 0.22]  # share of homes that are empty or ruined
+  taverns: [4, 8]
+  betting_shops: [2, 4]
+  distilleries: [1, 2]
+  buildings:                 # every city
+    - library
+    - university
+    - grand_market
+    - cathedral
+    - barracks               # a nod to the knights
+    - town_hall
+    - bathhouse
+    - city_well_squares
+  tier_rules:
+    capital:
+      homes: [320, 420]
+      walls: stone_curtain_wall
+      gates: 4
+      seat: palace
+      market_stalls: [40, 60]
+      extra_buildings: [royal_mint, great_hall, tournament_ground]
+    walled_city:
+      homes: [240, 320]
+      walls: stone_wall
+      gates: 3
+      seat: castle
+      market_stalls: [25, 40]
+      extra_buildings: [keep]
+    free_town:
+      homes: [200, 260]
+      walls: timber_palisade
+      gates: 2
+      seat: estate           # a lord's manor rather than a fortress
+      market_stalls: [20, 30]
+  harbour_extras: [docks, shipwright, lighthouse, customs_house, warehouses]
+  guilds:
+    wood: Carpenters' and Woodcutters' Guild
+    wool: Weavers' and Clothiers' Guild
+    grain: Millers' and Bakers' Guild
+    brick: Brickmakers' and Masons' Guild
+    ore: Miners' and Smiths' Guild
+
+# --- transport network (pipeline/worldgen/roads.py) -------------------------------------------
+# Five tiers, highest first. Where tiers share ground, the stretch takes the higher tier.
+#   1 kings_road   city to city                      z6
+#   2 major_road   every settlement to the network   z9
+#   3 minor_road   village to village (shortcuts)    z11
+#   4 path         mountain / summit / lakeside / desert trails   z12
+#   5 water        river_boat (z9), lake_ferry (z10), ferry_crossing (z11)
+roads:
+  # Shared by every tier
+  smoothing_passes: 3        # corner-cutting passes on the 100 m grid steps
+  wander: 0.35               # gentle variation in ground cost, so routes curve on open land
+  wander_scale_m: 2500
+  wander_seed: 21
+  town_discount: 0.5         # passing through a town is easy
+  profile_step_m: 25         # sampling along a route for grades
+  grade_window_m: 150        # grades averaged over this distance
+  hairpin_half_width_m: 140  # how far each hairpin swings out from the line of the climb
+  min_hairpin_spacing_m: 120
+  max_stretch: 4.0           # hairpins make a climb at most 4x longer
+  ford_max_km2: 30           # below this catchment a road crossing is a ford
+  footbridge_max_km2: 25     # paths: below this, stepping stones; above, a footbridge
+  big_river_km2: 150         # rivers this big: minor roads can't cross, paths need a ferry
+  meander:                   # side-to-side bends added to lower tiers (by kind, else by class)
+    minor_road: { amplitude_m: 55, wavelength_m: 850 }
+    path: { amplitude_m: 110, wavelength_m: 600 }
+    desert_trail: { amplitude_m: 180, wavelength_m: 900 }    # caravans weave between dunes
+    lakeside_walk: { amplitude_m: 0, wavelength_m: 1000 }    # already follows the shore
+    mountain_trail: { amplitude_m: 70, wavelength_m: 500 }   # already winds with the ground
+
+  # 1-2. King's roads and major roads
+  comfortable_grade: 0.06    # a laden cart manages 6% easily
+  slope_weight: 3.0          # cost grows with (slope / comfortable grade) squared
+  max_cell_cost: 60          # cap, so a road can still climb to a pass
+  bridge_cost: 25            # extra cost of a river crossing (x more for bigger rivers)
+  reuse_discount: 0.35       # following an existing route costs this share
+  desert_penalty: 3.0
+  loop_detour: 1.6           # add a direct king's road when the tree detour is this much longer
+  batch: 8                   # settlements connected per network update
+  max_grade: 0.10            # steeper climbs are wound into hairpins
+
+  # 3. Minor roads: lanes between neighbouring villages
+  minor:
+    max_link_km: 9           # only between villages this close (straight line)
+    detour: 1.8              # ...and only where the network route is this much longer
+    max_per_town: 2
+    max_length_ratio: 1.6    # give up if the lane itself would wind this much
+    comfortable_grade: 0.05
+    slope_weight: 4.0
+    max_slope: 0.15          # lanes never climb steeper than this: they go round
+    max_cell_cost: 40
+    bridge_cost: 18
+    desert_penalty: 5.0
+    reuse_discount: 0.5
+
+  # 4. Paths: trails where no road goes
+  path:
+    comfortable_grade: 0.20
+    slope_weight: 1.5
+    max_slope: 0.70          # steps and scrambles, but not cliffs
+    max_cell_cost: 40
+    bridge_cost: 4           # footbridges and stepping stones are cheap...
+    big_river_cost: 60       # ...a ferry over a big river is not
+    desert_penalty: 1.0      # paths cross the desert freely
+    reuse_discount: 0.6
+    scenic: 0.35             # trails favour ridges and high ground for the views
+    wander: 1.2              # trails meander far more than roads (round dunes, rocks, thickets)
+    wander_scale_m: 900
+    mountain_min_m: 800      # ground above this counts as a mountain range
+    range_min_km2: 20
+    crossings_per_range: 5   # trails over each range between villages on opposite sides
+    summits_per_range: 4     # summit trails to this many of the highest peaks
+    peak_spacing_km: 6       # peaks at least this far apart
+    trail_reach_km: 12       # villages within this distance of a range can start a crossing
+    lake_walk_min_km2: 0.8   # lakes this big get a lakeside walk
+    lake_walk_offset_m: 120
+    desert_reach_km: 6       # towns this close to the desert join its caravan trails
+
+  # 5. Water transport
+  water:
+    navigable_min_order: 3   # river boats need a river of at least this Strahler order...
+    navigable_min_km2: 150   # ...this much catchment...
+    navigable_max_m: 150     # ...and low, gentle ground (below this height)
+    dock_reach_m: 1200       # towns this close to a navigable river get a dock
+    ferry_lake_min_km2: 2    # lakes this big get a ferry
+    ferry_town_reach_m: 3000 # towns this close to a lake can have a landing
+    ferry_min_crossing_m: 1500
+
+# --- ports and coastal sea lanes (pipeline/worldgen/ports.py) --------------------------------------
+ports:
+  max_natural_harbours: 12   # natural harbours added on top of the 9 Catan trade ports
+  max_per_region: 2          # a cove-rich region can have this many natural harbours
+  spacing_m: 6000            # between any two ports
+  min_score: 0.25            # how good a cove must be (0-1)
+  shelter_radius_m: 2500     # shelter is judged by the share of sea within this distance...
+  ideal_sea_share: 0.35      # ...a cove is about a third sea (a headland is mostly sea)
+  shelter_tolerance: 0.15
+  deep_water_reach_m: 600    # deep water must be this close to the shore...
+  min_depth_m: 8             # ...and at least this deep
+  coast_band_m: 300          # harbour sites sit this close to the water
+  attach_to_town_m: 1500     # an existing town this close takes the harbour instead of a new village
+  sea_lanes:
+    preferred_offshore_m: 1200   # boats keep about this far off the coast...
+    offshore_weight: 0.6         # ...and pay more the further they stray from it
+    min_offshore_m: 250          # closer than this is rocks and shallows
+    shore_penalty: 20

@@ -1,8 +1,8 @@
 [project]
-name = "hex-world-atlas"
+name = "Catan_story_map"
 version = "0.1.0"
 description = "Procedurally generated Catan-inspired fantasy world, tiled as PMTiles for a MapLibre story map."
-requires-python = ">=3.11"
+requires-python = ">=3.11"  # TerraTexture needs 3.11+
 
 [tool.pytest.ini_options]
 testpaths = ["pipeline/tests"]

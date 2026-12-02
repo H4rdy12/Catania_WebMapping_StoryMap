@@ -88,8 +88,12 @@ def main() -> None:
         print(f"  z{z}: {tx1 - tx0 + 1}x{ty1 - ty0 + 1} tiles (DEM level {k}, {lres:.0f} m)")
 
     tiles.sort()
-    lon = lambda x: x / HALF * 180
-    lat = lambda y: math.degrees(2 * math.atan(math.exp(y / 6378137)) - math.pi / 2)
+    def lon(x):
+        return x / HALF * 180
+
+    def lat(y):
+        return math.degrees(2 * math.atan(math.exp(y / 6378137)) - math.pi / 2)
+
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("wb") as fh:
         writer = Writer(fh)

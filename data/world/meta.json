@@ -7,20 +7,47 @@
     2.100502,
     1.145276
   ],
+  "sheet": [
+    -1.400335,
+    -1.145276,
+    1.51703,
+    1.145276
+  ],
   "center": [
-    -0.0,
-    -0.0
+    0.010509,
+    -0.013505
   ],
   "minzoom": 6,
   "maxzoom": 16,
-  "initial_zoom": 8,
+  "terrain": {
+    "bounds": [
+      -0.763568,
+      -0.826421,
+      0.763568,
+      0.826421
+    ],
+    "resolution_m": 50.0,
+    "min_m": -202.0,
+    "max_m": 2150.2
+  },
   "layers": [
+    "bathymetry",
     "coast_bands",
+    "contours",
+    "crossings",
+    "footprints",
     "hexes",
     "labels",
+    "lakes",
     "land",
     "ports",
-    "tokens",
+    "region_borders",
+    "regions",
+    "rivers",
+    "roads",
+    "settlements",
+    "stops",
+    "waterways",
     "world_edge"
   ]
 }

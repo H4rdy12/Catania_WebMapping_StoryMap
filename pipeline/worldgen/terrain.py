@@ -34,6 +34,7 @@ class Terrain:
     elevation: np.ndarray  # float32 metres, shape (rows, cols), row 0 = north
     region: np.ndarray  # int16 index into land_sites, -1 for none
     land_sites: list[Hex]  # region index -> hex
+    land_terrain: list[str]  # region index -> terrain type (forest, desert, ...)
     x0: float  # west edge of the grid (3857 metres)
     y0: float  # north edge of the grid
     res: float  # pixel size in metres
@@ -164,15 +165,21 @@ def build_terrain(board: Board, cfg: dict, origin: tuple[float, float]) -> Terra
         h_land = np.zeros_like(coast)
         Xl, Yl = X[on_land], Y[on_land]
         detail = noise.fbm(Xl / ds, Yl / ds, 6)  # rolling landforms
-        grain = noise.fbm(Xl / 1500, Yl / 1500, 3)  # small-scale roughness everywhere
+        grain = noise.fbm(Xl / 3000, Yl / 3000, 2)  # gentle small-scale undulation
         rw = ridged_w[sl][on_land]
         rel = relief[sl][on_land]
         ridges = np.zeros_like(rw)
         steep = rw > 0.01
-        ridges[steep] = noise.ridged(Xl[steep] / rs, Yl[steep] / rs, 6)  # crests and valleys
+        # Sharp-crested ridgelines (fewer, bigger ones than plain noise would give); rivers
+        # then erode valleys between them (hydrology.py).
+        ridge_fn = noise.ridged if tcfg.get("ridge_style", "sharp") == "sharp" else noise.soft_ridged
+        ridges[steep] = ridge_fn(Xl[steep] / rs, Yl[steep] / rs, tcfg["ridge_octaves"], gain=tcfg["ridge_gain"])
         rolling = rel * (0.5 + 0.5 * detail) * (1 - rw)
-        peaks = rel * ridges * rw
-        h = (base[sl][on_land] + rolling + peaks) * inland[on_land] ** 0.7 + 12 * grain + 2
+        massif = tcfg["massif"]  # share of mountain height that is a smooth dome rather than ridges
+        knolls = np.zeros_like(rw)  # rounded medium-scale relief; erosion adds the valleys
+        knolls[steep] = 0.5 + 0.5 * noise.fbm(Xl[steep] / 7000 + 40.0, Yl[steep] / 7000 - 40.0, 4)
+        peaks = rel * rw * (massif * rw + (1 - massif) * (0.5 * ridges + 0.5 * knolls))
+        h = (base[sl][on_land] + rolling + peaks) * inland[on_land] ** 0.7 + 4 * grain + 2
         h_land[on_land] = np.maximum(h, 1.0)
 
         depth = tcfg["sea_depth_m"] * _smoothstep(np.clip(-coast / tcfg["shelf_m"], 0, 1))
@@ -181,7 +188,8 @@ def build_terrain(board: Board, cfg: dict, origin: tuple[float, float]) -> Terra
         elev[sl] = np.where(coast > 0, h_land, h_sea)
 
     region = np.where(elev > 0, region, -1).astype(np.int16)
-    return Terrain(elevation=elev, region=region, land_sites=[c.hex for c in land_cells], x0=x0, y0=y0, res=res)
+    return Terrain(elevation=elev, region=region, land_sites=[c.hex for c in land_cells],
+                   land_terrain=[c.terrain for c in land_cells], x0=x0, y0=y0, res=res)
 
 
 def _smoothstep(t: np.ndarray) -> np.ndarray:

@@ -5,39 +5,47 @@
     "forest": {
       "fill": "#3f6b3a",
       "outline": "#2c4d29",
-      "label": "Forest"
+      "label": "Forest",
+      "tint": null
     },
     "pasture": {
       "fill": "#9cc46a",
       "outline": "#6f9447",
-      "label": "Pasture"
+      "label": "Pasture",
+      "tint": null
     },
     "fields": {
       "fill": "#e0c25a",
       "outline": "#b39434",
-      "label": "Fields"
+      "label": "Fields",
+      "tint": null
     },
     "hills": {
       "fill": "#c0714a",
       "outline": "#8f4f30",
-      "label": "Hills"
+      "label": "Hills",
+      "tint": "#c4703e"
     },
     "mountains": {
       "fill": "#8e8b86",
       "outline": "#625f5b",
-      "label": "Mountains"
+      "label": "Mountains",
+      "tint": null
     },
     "desert": {
       "fill": "#e8d6a4",
       "outline": "#bfa975",
-      "label": "Desert"
+      "label": "Desert",
+      "tint": "#e8c25a"
     }
   },
   "water": {
     "sea": "#3a7d9c",
     "deep_sea": "#1f4e66",
     "coast_band": "#d6ecf3",
-    "bathymetry": "#d6ecf3"
+    "bathymetry": "#d6ecf3",
+    "river": "#3f7fb0",
+    "lake": "#6fa9cc"
   },
   "world_edge": {
     "fill": "#0d1b24",
@@ -54,7 +62,8 @@
   "port": {
     "fill": "#f3e7c9",
     "stroke": "#2b2418",
-    "text": "#2b2418"
+    "text": "#2b2418",
+    "harbour": "#cfe1ea"
   },
   "label": {
     "text": "#2b2418",
@@ -103,19 +112,23 @@
       ],
       [
         900,
-        "#b08d6a"
+        "#ae8a66"
       ],
       [
-        1400,
-        "#9a8a7e"
+        1300,
+        "#9a8371"
       ],
       [
-        1800,
-        "#c9c4be"
+        1700,
+        "#a39a92"
       ],
       [
-        2100,
-        "#f4f2ee"
+        2050,
+        "#cfcac4"
+      ],
+      [
+        2300,
+        "#f2f0ec"
       ],
       [
         2600,
@@ -129,12 +142,47 @@
     "accent": "#4a3c2c"
   },
   "region": {
-    "tint_opacity": 0.28,
-    "border": "#3b3022"
+    "tint_opacity": 0.45,
+    "border": "#3b3022",
+    "_comment": "Only terrains with a 'tint' are tinted in the relief; the rest show the height colours. Woodland, fields, quarries etc. will be separate layers on top."
   },
   "contour": {
     "line": "#6b5136",
     "index": "#5a4029",
     "label": "#5a4029"
+  },
+  "render": {
+    "_comment": "Relief rendering (pipeline/render_relief.py, TerraTexture style).",
+    "azimuth": 315,
+    "altitude": 45,
+    "hillshade_strength": 1.1,
+    "exaggeration_power": 0.45,
+    "max_exaggeration": 5,
+    "curvature_percentiles": [
+      2,
+      98
+    ],
+    "curvature_smooth_sigma": 0.8,
+    "sea_texture": 0.35
+  },
+  "settlement": {
+    "city": "#a8361f",
+    "village": "#3b2a1a",
+    "halo": "#f3e7c9",
+    "ink": "#3b2a1a"
+  },
+  "road": {
+    "kings": "#a8361f",
+    "high": "#8a6a45",
+    "casing": "#f3e7c9",
+    "bridge": "#e0ac3c"
+  },
+  "transport": {
+    "minor": "#9c7a52",
+    "trail": "#2f6b3a",
+    "desert": "#8a5a1c",
+    "walk": "#5e7f8f",
+    "water": "#2e5f8a",
+    "sea_lane": "#1d3f5e"
   }
 }

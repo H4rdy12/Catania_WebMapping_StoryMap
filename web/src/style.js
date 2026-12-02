@@ -17,10 +17,12 @@ function terrainColour(palette, key) {
   return ['match', ['get', 'terrain'], ...pairs, '#ff00ff'];
 }
 
-export function buildStyle(palette, tilesUrl) {
+export function buildStyle(palette, tilesUrl, {
+  reliefDetail = false, coastDetail = false, canopy = false, forests = false, landcover = false, pasture = false,
+} = {}) {
   const relief = palette.relief.stops.flatMap(([h, c]) => [h, c]);
 
-  return {
+  const style = {
     version: 8,
     name: 'Hex World Atlas',
     glyphs: GLYPHS,
@@ -30,37 +32,27 @@ export function buildStyle(palette, tilesUrl) {
         url: `pmtiles://${tilesUrl('world')}`,
         promoteId: 'id', // lets us use feature-state (hover highlight) with our own ids
       },
-      terrain: {
-        type: 'raster-dem',
-        url: `pmtiles://${tilesUrl('terrain')}`,
-        encoding: 'terrarium',
+      relief: {
+        // Pre-rendered shaded relief (pipeline/render_relief.py): palette colours, biome
+        // tints, hillshade and curvature, TerraTexture-style.
+        type: 'raster',
+        url: `pmtiles://${tilesUrl('relief')}`,
         tileSize: 256,
       },
     },
     layers: [
       { id: 'background', type: 'background', paint: { 'background-color': palette.background } },
 
-      // --- relief from the height map --------------------------------------------
+      // --- shaded relief (pre-rendered image pyramid) -----------------------------
       {
-        id: 'terrain-relief', type: 'color-relief', source: 'terrain',
-        paint: { 'color-relief-color': ['interpolate', ['linear'], ['elevation'], ...relief] },
+        id: 'relief', type: 'raster', source: 'relief',
+        paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150 },
       },
       {
-        // Biome tint over the relief: green woods, golden fields, sandy desert...
+        // Invisible, but lets the map know which region you're over (hover, click, music).
+        // The biome colours themselves are built into the relief images.
         id: 'regions-fill', type: 'fill', source: 'world', 'source-layer': 'regions',
-        paint: {
-          'fill-color': terrainColour(palette, 'fill'),
-          'fill-opacity': ['match', ['get', 'terrain'], 'mountains', 0.05, palette.region.tint_opacity],
-        },
-      },
-      {
-        id: 'terrain-hillshade', type: 'hillshade', source: 'terrain',
-        paint: {
-          'hillshade-shadow-color': palette.hillshade.shadow,
-          'hillshade-highlight-color': palette.hillshade.highlight,
-          'hillshade-accent-color': palette.hillshade.accent,
-          'hillshade-exaggeration': z(6, 0.65, 10, 0.5, 13, 0.35),
-        },
+        paint: { 'fill-color': '#000000', 'fill-opacity': 0 },
       },
 
       // --- sea ----------------------------------------------------------------------
@@ -79,6 +71,23 @@ export function buildStyle(palette, tilesUrl) {
           'line-color': palette.water.coast_band,
           'line-width': z(7, 0.5, 12, 1.5),
           'line-opacity': ['match', ['get', 'band'], 0, 0.5, 1, 0.3, 0.15],
+        },
+      },
+
+      // --- rivers and lakes ------------------------------------------------------------
+      {
+        id: 'lakes', type: 'fill', source: 'world', 'source-layer': 'lakes',
+        paint: { 'fill-color': palette.water.lake, 'fill-outline-color': palette.water.river },
+      },
+      {
+        id: 'rivers', type: 'line', source: 'world', 'source-layer': 'rivers',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': palette.water.river,
+          // Width grows with river order (Strahler) and with zoom.
+          'line-width': z(7, ['*', 0.25, ['get', 'order']], 12, ['*', 0.9, ['get', 'order']], 15,
+            ['*', 2.2, ['get', 'order']]),
+          'line-opacity': 0.9,
         },
       },
 
@@ -116,7 +125,8 @@ export function buildStyle(palette, tilesUrl) {
         paint: { 'line-color': palette.coastline, 'line-width': z(5, 0.8, 10, 1.8, 14, 3) },
       },
       {
-        id: 'region-borders', type: 'line', source: 'world', 'source-layer': 'regions',
+        // Borders between regions only (not along the coast, which has its own line).
+        id: 'region-borders', type: 'line', source: 'world', 'source-layer': 'region_borders',
         minzoom: 8,
         paint: {
           'line-color': palette.region.border,
@@ -126,20 +136,11 @@ export function buildStyle(palette, tilesUrl) {
         },
       },
       {
-        // The original hex board, as a faint "game board" overlay. Also used for
-        // world-edge fill and by the music picker (sea / edge zones).
+        // The original hex board: only its world-edge fill is drawn. The board itself is
+        // no longer shown, but its data is still used by the music picker (sea / edge zones).
         id: 'hex-fill', type: 'fill', source: 'world', 'source-layer': 'hexes',
         paint: {
           'fill-color': ['match', ['get', 'zone'], 'world_edge', palette.world_edge.fill, TRANSPARENT],
-        },
-      },
-      {
-        id: 'hex-grid', type: 'line', source: 'world', 'source-layer': 'hexes',
-        filter: ['!=', ['get', 'zone'], 'world_edge'],
-        paint: {
-          'line-color': palette.hex_grid,
-          'line-width': z(5, 0.3, 10, 0.8, 14, 1.5),
-          'line-opacity': z(6, 0.08, 10, 0.04),
         },
       },
       {
@@ -160,15 +161,188 @@ export function buildStyle(palette, tilesUrl) {
         },
       },
 
+      // --- transport hierarchy ----------------------------------------------------------------
+      // Tier 5: water transport (under the roads)
+      {
+        id: 'waterways-sea', type: 'line', source: 'world', 'source-layer': 'waterways',
+        filter: ['==', ['get', 'kind'], 'sea_lane'],
+        paint: {
+          'line-color': palette.transport.sea_lane,
+          'line-width': z(8, 1, 12, 2, 15, 3),
+          'line-dasharray': [4, 3],
+          'line-opacity': 0.85,
+        },
+      },
+      {
+        id: 'waterways-boat', type: 'line', source: 'world', 'source-layer': 'waterways',
+        filter: ['==', ['get', 'kind'], 'river_boat'],
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': palette.transport.water, 'line-width': z(9, 1, 14, 2.5), 'line-dasharray': [0.5, 2.5] },
+      },
+      {
+        id: 'waterways-ferry', type: 'line', source: 'world', 'source-layer': 'waterways',
+        filter: ['==', ['get', 'kind'], 'lake_ferry'],
+        paint: { 'line-color': palette.transport.water, 'line-width': z(10, 1.2, 14, 2.5), 'line-dasharray': [3, 2] },
+      },
+      // Tier 4: paths (dashed; trails darker, walks lighter, desert tracks dotted)
+      {
+        id: 'paths-trail', type: 'line', source: 'world', 'source-layer': 'roads',
+        filter: ['all', ['==', ['get', 'class'], 'path'],
+          ['match', ['get', 'kind'], ['mountain_trail', 'summit_trail'], true, false]],
+        paint: { 'line-color': palette.transport.trail, 'line-width': z(12, 1, 15, 2), 'line-dasharray': [3, 2] },
+      },
+      {
+        id: 'paths-desert', type: 'line', source: 'world', 'source-layer': 'roads',
+        filter: ['all', ['==', ['get', 'class'], 'path'], ['==', ['get', 'kind'], 'desert_trail']],
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': palette.transport.desert, 'line-width': z(12, 1.4, 15, 2.6), 'line-dasharray': [0.3, 2] },
+      },
+      {
+        id: 'paths-walk', type: 'line', source: 'world', 'source-layer': 'roads',
+        filter: ['all', ['==', ['get', 'class'], 'path'],
+          ['match', ['get', 'kind'], ['lakeside_walk', 'footpath'], true, false]],
+        paint: { 'line-color': palette.transport.walk, 'line-width': z(12, 0.8, 15, 1.6), 'line-dasharray': [2, 2] },
+      },
+      // Tiers 1-3: roads (casing under king's and major roads)
+      {
+        id: 'roads-casing', type: 'line', source: 'world', 'source-layer': 'roads',
+        filter: ['match', ['get', 'class'], ['kings_road', 'major_road'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': palette.road.casing,
+          'line-width': z(6, ['match', ['get', 'class'], 'kings_road', 1.6, 0], 10,
+            ['match', ['get', 'class'], 'kings_road', 3.6, 2.2], 14, ['match', ['get', 'class'], 'kings_road', 8, 5]),
+          'line-opacity': 0.85,
+        },
+      },
+      {
+        id: 'roads', type: 'line', source: 'world', 'source-layer': 'roads',
+        filter: ['match', ['get', 'class'], ['kings_road', 'major_road', 'minor_road'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': ['match', ['get', 'class'], 'kings_road', palette.road.kings, 'major_road', palette.road.high,
+            palette.transport.minor],
+          'line-width': z(6, ['match', ['get', 'class'], 'kings_road', 0.8, 0], 10,
+            ['match', ['get', 'class'], 'kings_road', 2, 'major_road', 1.1, 0.6], 14,
+            ['match', ['get', 'class'], 'kings_road', 5, 'major_road', 3, 1.6]),
+        },
+      },
+      // Crossings and stops
+      {
+        id: 'crossings', type: 'circle', source: 'world', 'source-layer': 'crossings',
+        paint: {
+          'circle-color': ['match', ['get', 'kind'], 'bridge', palette.road.bridge, 'ferry_crossing',
+            palette.transport.water, 'footbridge', palette.transport.trail, palette.water.river],
+          'circle-stroke-color': palette.road.casing,
+          'circle-stroke-width': 1.2,
+          'circle-radius': z(11, ['match', ['get', 'kind'], 'bridge', 3, 2.2], 14, ['match', ['get', 'kind'], 'bridge', 5.5, 4]),
+        },
+      },
+      {
+        id: 'stops', type: 'circle', source: 'world', 'source-layer': 'stops',
+        paint: {
+          'circle-color': ['match', ['get', 'kind'], 'summit', palette.transport.trail, palette.transport.water],
+          'circle-stroke-color': palette.road.casing,
+          'circle-stroke-width': 1.5,
+          'circle-radius': z(11, 3.5, 14, 6),
+        },
+      },
+      {
+        id: 'stops-label', type: 'symbol', source: 'world', 'source-layer': 'stops',
+        minzoom: 12,
+        layout: {
+          'text-field': ['match', ['get', 'kind'], 'summit', ['concat', ['to-string', ['get', 'elevation_m']], ' m'],
+            'river_dock', 'Dock', 'ferry_landing', 'Ferry', ''],
+          'text-font': FONT_ITALIC,
+          'text-size': 11,
+          'text-offset': [0, 1],
+          'text-anchor': 'top',
+        },
+        paint: { 'text-color': palette.settlement.ink, 'text-halo-color': palette.label.halo, 'text-halo-width': 1.5 },
+      },
+
+      // --- settlements and cities ------------------------------------------------------
+      {
+        id: 'footprints', type: 'line', source: 'world', 'source-layer': 'footprints',
+        minzoom: 12,
+        paint: {
+          'line-color': palette.settlement.ink,
+          'line-width': z(12, 1, 15, 2),
+          'line-dasharray': [2, 2],
+          'line-opacity': 0.6,
+        },
+      },
+      {
+        // Settlements: a flat hexagon in the faction's terrain colour (markers.js).
+        id: 'settlements-hex', type: 'symbol', source: 'world', 'source-layer': 'settlements',
+        filter: ['==', ['get', 'kind'], 'settlement'],
+        layout: {
+          'icon-image': ['concat', 'hex-town-', ['get', 'faction']],
+          'icon-size': z(9, 0.6, 12, 0.9, 15, 1.15),
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+      {
+        // Cities: a raised hexagon, like a game piece on the board; the capital has a gold rim.
+        id: 'cities-hex', type: 'symbol', source: 'world', 'source-layer': 'settlements',
+        filter: ['==', ['get', 'kind'], 'city'],
+        layout: {
+          'icon-image': ['concat', ['match', ['get', 'tier'], 'capital', 'hex-capital-', 'hex-city-'],
+            ['get', 'faction']],
+          'icon-size': z(6, 0.6, 9, 0.8, 12, 1.0, 15, 1.25),
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+      },
+      {
+        id: 'cities-label', type: 'symbol', source: 'world', 'source-layer': 'settlements',
+        filter: ['==', ['get', 'kind'], 'city'],
+        layout: {
+          'text-field': ['upcase', ['get', 'name']],
+          'text-font': FONT_BOLD,
+          'text-size': z(6, ['match', ['get', 'tier'], 'capital', 12, 10], 12,
+            ['match', ['get', 'tier'], 'capital', 20, 16]),
+          'text-letter-spacing': 0.08,
+          'text-offset': [0, 1.5],
+          'text-anchor': 'top',
+          'symbol-sort-key': ['get', 'rank'],
+        },
+        paint: {
+          'text-color': palette.settlement.city,
+          'text-halo-color': palette.label.halo,
+          'text-halo-width': 2,
+        },
+      },
+      {
+        id: 'settlements-label', type: 'symbol', source: 'world', 'source-layer': 'settlements',
+        minzoom: 10,
+        filter: ['==', ['get', 'kind'], 'settlement'],
+        layout: {
+          'text-field': ['get', 'name'],
+          'text-font': FONT_REGULAR,
+          'text-size': z(10, 10, 14, 14),
+          'text-offset': [0, 1.0],
+          'text-anchor': 'top',
+          'symbol-sort-key': ['get', 'rank'],
+        },
+        paint: {
+          'text-color': palette.settlement.ink,
+          'text-halo-color': palette.label.halo,
+          'text-halo-width': 1.5,
+        },
+      },
+
       // --- ports ------------------------------------------------------------------
       {
         id: 'ports-circle', type: 'circle', source: 'world', 'source-layer': 'ports',
         minzoom: 9,
         paint: {
-          'circle-color': palette.port.fill,
+          'circle-color': ['match', ['get', 'kind'], 'trade_port', palette.port.fill, palette.port.harbour],
           'circle-stroke-color': palette.port.stroke,
           'circle-stroke-width': 1.5,
-          'circle-radius': z(9, 5, 13, 12),
+          'circle-radius': z(9, ['match', ['get', 'kind'], 'trade_port', 5, 4], 13,
+            ['match', ['get', 'kind'], 'trade_port', 12, 9]),
         },
       },
       {
@@ -188,38 +362,6 @@ export function buildStyle(palette, tilesUrl) {
         },
       },
 
-      // --- number tokens ----------------------------------------------------------
-      {
-        id: 'tokens-circle', type: 'circle', source: 'world', 'source-layer': 'tokens',
-        minzoom: 9,
-        paint: {
-          'circle-color': palette.token.fill,
-          'circle-stroke-color': palette.token.stroke,
-          'circle-stroke-width': 1.5,
-          'circle-radius': z(9, 9, 12, 18, 14, 26),
-          'circle-opacity': 0.92,
-        },
-      },
-      {
-        id: 'tokens-number', type: 'symbol', source: 'world', 'source-layer': 'tokens',
-        minzoom: 9,
-        layout: {
-          'text-field': [
-            'format',
-            ['to-string', ['get', 'number']], {},
-            '\n', {},
-            ['match', ['get', 'pips'], 1, '•', 2, '••', 3, '•••', 4, '••••', '•••••'], { 'font-scale': 0.6 },
-          ],
-          'text-font': FONT_BOLD,
-          'text-size': z(9, 11, 12, 18, 14, 26),
-          'text-line-height': 0.9,
-          'text-allow-overlap': true,
-        },
-        paint: {
-          'text-color': ['case', ['get', 'hot'], palette.token.hot_text, palette.token.text],
-        },
-      },
-
       // --- labels -------------------------------------------------------------------
       {
         id: 'labels-region', type: 'symbol', source: 'world', 'source-layer': 'labels',
@@ -230,9 +372,8 @@ export function buildStyle(palette, tilesUrl) {
           'text-font': FONT_ITALIC,
           'text-size': z(9, 10, 12, 15, 14, 20),
           'text-max-width': 8,
-          // Sits just below the token at the same point; grows with the token.
-          'text-offset': z(9, ['literal', [0, 1.6]], 12, ['literal', [0, 2.2]], 14, ['literal', [0, 2.4]]),
-          'text-anchor': 'top',
+          // At the region's centre (where the number token used to sit).
+          'text-anchor': 'center',
           'symbol-sort-key': ['get', 'rank'],
         },
         paint: {
@@ -285,4 +426,111 @@ export function buildStyle(palette, tilesUrl) {
       },
     ],
   };
+
+  if (reliefDetail) {
+    // Close-up relief from the 5 m height map (pipeline/render_relief_detail.py): land
+    // and the coastal strip only, from z13. Where it has no tiles (open sea), the 50 m
+    // relief underneath shows through.
+    style.sources['relief-detail'] = { type: 'raster', url: `pmtiles://${tilesUrl('relief5')}`, tileSize: 256 };
+    const at = style.layers.findIndex((l) => l.id === 'relief') + 1;
+    style.layers.splice(at, 0, {
+      id: 'relief-detail', type: 'raster', source: 'relief-detail', minzoom: 13,
+      paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150 },
+    });
+  }
+
+  if (landcover) {
+    // Fell land cover in the pasture districts (pipeline/render_landcover.py): a quiet
+    // tint whose contrast rises with zoom, with textures and sheep close in.
+    style.sources.landcover = { type: 'raster', url: `pmtiles://${tilesUrl('landcover')}`, tileSize: 256 };
+    const after = style.layers.findIndex((l) => l.id === (reliefDetail ? 'relief-detail' : 'relief')) + 1;
+    style.layers.splice(after, 0, {
+      id: 'pasture-cover', type: 'raster', source: 'landcover',
+      paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150 },
+    });
+  }
+
+  if (pasture) {
+    // Dry stone walls, field barns, shepherds' huts and sheepfolds (pipeline/build_pasture.py),
+    // under the roads so walled lanes read as lanes.
+    style.sources.pasture = { type: 'vector', url: `pmtiles://${tilesUrl('pasture')}` };
+    const stone = '#6b665d';
+    const at = style.layers.findIndex((l) => l.id === 'waterways-sea');
+    style.layers.splice(at, 0,
+      {
+        id: 'walls', type: 'line', source: 'pasture', 'source-layer': 'walls',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': stone,
+          'line-width': ['interpolate', ['linear'], ['zoom'],
+            13, ['match', ['get', 'kind'], ['fell', 'fellside'], 0.8, 0.5],
+            16, ['match', ['get', 'kind'], ['fell', 'fellside'], 2.4, 1.7]],
+          'line-opacity': z(13, 0.55, 15, 0.95),
+        },
+      },
+      {
+        id: 'buildings-shadow', type: 'fill', source: 'pasture', 'source-layer': 'buildings',
+        paint: { 'fill-color': '#1e1a14', 'fill-opacity': 0.25, 'fill-translate': [1.5, 1.5] },
+      },
+      {
+        id: 'buildings', type: 'fill', source: 'pasture', 'source-layer': 'buildings',
+        paint: { 'fill-color': '#8f8c86', 'fill-outline-color': '#4a463f' },
+      },
+    );
+  }
+
+  if (canopy) {
+    // Forest canopy (pipeline/render_forest.py): see-through, satellite-style tree cover,
+    // drawn on the relief and under rivers, roads and towns.
+    style.sources.canopy = { type: 'raster', url: `pmtiles://${tilesUrl('canopy')}`, tileSize: 256 };
+    const below = landcover ? 'pasture-cover' : reliefDetail ? 'relief-detail' : 'relief';
+    const after = style.layers.findIndex((l) => l.id === below) + 1;
+    style.layers.splice(after, 0, {
+      id: 'forest-canopy', type: 'raster', source: 'canopy',
+      paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150, 'raster-opacity': z(8, 0.85, 11, 1) },
+    });
+  }
+
+  if (forests) {
+    // Named forests, woods and copses (pipeline/build_forest.py): invisible shapes for
+    // hover and click, and their names.
+    style.sources.forest = { type: 'vector', url: `pmtiles://${tilesUrl('forest')}` };
+    const at = style.layers.findIndex((l) => l.id === 'regions-fill') + 1;
+    style.layers.splice(at, 0, {
+      id: 'forest-hit', type: 'fill', source: 'forest', 'source-layer': 'forests',
+      paint: { 'fill-color': '#000000', 'fill-opacity': 0 },
+    });
+    const labelsAt = style.layers.findIndex((l) => l.id === 'labels-region');
+    style.layers.splice(labelsAt, 0, {
+      id: 'forest-labels', type: 'symbol', source: 'forest', 'source-layer': 'forest_labels',
+      layout: {
+        'text-field': ['get', 'name'],
+        'text-font': FONT_ITALIC,
+        'text-size': z(9, ['match', ['get', 'kind'], 'forest', 11, 9], 13,
+          ['match', ['get', 'kind'], 'forest', 17, 'wood', 11, 10], 16,
+          ['match', ['get', 'kind'], 'forest', 20, 'wood', 14, 12]),
+        'text-letter-spacing': ['match', ['get', 'kind'], 'forest', 0.12, 0.04],
+        'text-max-width': 8,
+        'symbol-sort-key': ['-', 0, ['get', 'area_km2']],
+      },
+      paint: {
+        'text-color': '#1f3d1a',
+        'text-halo-color': 'rgba(236, 228, 196, 0.85)',
+        'text-halo-width': 1.5,
+      },
+    });
+  }
+
+  if (coastDetail) {
+    // The 1 m coastline (pipeline/build_coast_hd.py) takes over from the 50 m one at z13,
+    // where the close-up relief starts, so the two shores match.
+    style.sources.coast = { type: 'vector', url: `pmtiles://${tilesUrl('coast')}` };
+    const coast50 = style.layers.find((l) => l.id === 'coastline');
+    coast50.maxzoom = 13;
+    style.layers.splice(style.layers.indexOf(coast50) + 1, 0, {
+      id: 'coastline-hd', type: 'line', source: 'coast', 'source-layer': 'coastline', minzoom: 13,
+      paint: { 'line-color': palette.coastline, 'line-width': z(13, 2, 16, 1.2, 18, 1.6) },
+    });
+  }
+  return style;
 }

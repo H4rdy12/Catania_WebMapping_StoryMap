@@ -68,3 +68,17 @@ class Noise:
             amp *= gain
             freq *= lacunarity
         return total / norm
+
+    def soft_ridged(self, x, y, octaves: int = 3, lacunarity: float = 2.0, gain: float = 0.4,
+                    softness: float = 0.25) -> np.ndarray:
+        """Ridged noise with rounded crests (no knife-edge creases). Roughly [0, 1]."""
+        total = np.zeros(np.shape(x), dtype=np.float32)
+        amp, freq, norm = 1.0, 1.0, 0.0
+        for i in range(octaves):
+            n = self.noise2(x * freq + i * 31.7, y * freq + i * 12.9)
+            crest = 1.0 - np.sqrt(n * n + softness * softness) + softness  # |n| with a rounded bottom
+            total += amp * crest * crest
+            norm += amp
+            amp *= gain
+            freq *= lacunarity
+        return total / norm

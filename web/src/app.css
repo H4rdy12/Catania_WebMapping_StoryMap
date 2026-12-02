@@ -10,20 +10,10 @@ html, body { margin: 0; height: 100%; background: #1f4e66; }
 
 /* Overlays sit above the map canvas. Without an explicit z-index, Safari can
    paint the WebGL canvas over them at some zoom levels. */
-.title-card, .zoom-badge, .error { z-index: 10; }
-
-.title-card {
-  position: absolute; top: 12px; left: 12px; max-width: 320px;
-  padding: 10px 14px; border: 2px solid var(--ink); border-radius: 4px;
-  background: var(--parchment); color: var(--ink);
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
-}
-.title-card h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: 0.08em; text-transform: uppercase; }
-.title-card p { margin: 0; font-size: 12px; opacity: 0.8; }
-.title-card code { font-size: 11px; }
+.zoom-badge, .error { z-index: 10; }
 
 .zoom-badge {
-  position: absolute; bottom: 36px; right: 12px; padding: 3px 8px;
+  position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 3px 8px;
   background: var(--parchment); color: var(--ink); border: 1px solid var(--ink);
   border-radius: 3px; font: 12px/1.4 ui-monospace, monospace;
 }
