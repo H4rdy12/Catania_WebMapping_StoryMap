@@ -10,6 +10,8 @@
 #   data/forest/forest5.tif -> web/public/tiles/canopy.pmtiles (z8-16, tree cover, if built)
 #   data/pasture/ -> web/public/tiles/pasture.pmtiles (z13-16, walls and small buildings, if built)
 #   data/pasture/landcover5.tif -> web/public/tiles/landcover.pmtiles (z8-16, fell land cover)
+#   data/farm/ -> web/public/tiles/farm.pmtiles (z13-16, hedges, walls, trees, farmsteads, if built)
+#   data/farmland/farm5.tif -> web/public/tiles/farmland.pmtiles (z8-16, the field patchwork)
 #   data/terrain/dem.tif -> web/public/tiles/relief.pmtiles  (shaded relief images, z5-12)
 #   data/terrain/dem5.tif -> web/public/tiles/relief5.pmtiles (close-up relief, z13-15, if built)
 #
@@ -56,6 +58,7 @@ build_archive towns 13 17
 build_archive coast 12 16   # the 1 m coastline (`make coast`), if built
 build_archive forest 8 15   # named forests, woods and copses (`make forest`), if built
 build_archive pasture 13 16 # dry stone walls and small buildings (`make pasture`), if built
+build_archive farm 13 16    # hedges, walls, trees, farmsteads, scarecrows (`make farmland`), if built
 
 # Height map -> shaded-relief image pyramid (TerraTexture), relief.pmtiles
 if [ -f "$ROOT/data/terrain/dem.tif" ]; then
@@ -71,6 +74,11 @@ fi
 if [ -f "$ROOT/data/forest/forest5.tif" ]; then
   echo "rendering canopy.pmtiles from data/forest/forest5.tif"
   "${PYTHON:-python3}" "$ROOT/pipeline/render_forest.py"
+fi
+# The field patchwork, if built (`make farmland`)
+if [ -f "$ROOT/data/farmland/farm5.tif" ]; then
+  echo "rendering farmland.pmtiles from data/farmland/farm5.tif"
+  "${PYTHON:-python3}" "$ROOT/pipeline/render_farmland.py"
 fi
 # Fell land cover for the pasture districts, if built (`make pasture`)
 if [ -f "$ROOT/data/pasture/landcover5.tif" ]; then

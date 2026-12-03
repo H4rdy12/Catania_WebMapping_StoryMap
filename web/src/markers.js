@@ -6,7 +6,7 @@
 //                          north-west), like a game piece standing on the board
 //   hex-capital-<faction>  the capital: the raised hexagon with a gold rim
 //
-// The colours are the terrain hexes printed under the title (catan-furniture.js), so
+// The colours are the terrain hexes printed under the title (catania-furniture.js), so
 // the markers, the title and the regions all speak the same language.
 
 export const FACTION_COLOURS = {
@@ -44,8 +44,11 @@ export function addTownMarkers(map) {
       for (const kind of ['town', 'city', 'capital']) add(`hex-${kind}-${faction}`);
     }
   };
-  if (map.isStyleLoaded()) addAll();
-  map.on('style.load', addAll);
+  const addFarm = () => {
+    if (!map.hasImage('scarecrow')) map.addImage('scarecrow', scarecrow(), { pixelRatio: RATIO });
+  };
+  if (map.isStyleLoaded()) { addAll(); addFarm(); }
+  map.on('style.load', () => { addAll(); addFarm(); });
   map.on('styleimagemissing', (e) => add(e.id)); // a faction not in the list above
 }
 
@@ -179,4 +182,25 @@ function shade(hex, f) {
     Math.round(f >= 1 ? v + (255 - v) * (f - 1) : v * f),
   );
   return `rgb(${ch.map((v) => Math.max(0, Math.min(255, v))).join(',')})`;
+}
+
+/** A tiny scarecrow for the wheat fields (z15+): a post, an arm bar, a straw hat. */
+function scarecrow() {
+  const w = 14 * RATIO;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = w;
+  const g = c.getContext('2d');
+  g.scale(RATIO, RATIO);
+  g.lineCap = 'round';
+  g.strokeStyle = 'rgba(30, 22, 12, 0.35)'; // shadow
+  g.lineWidth = 2;
+  g.beginPath(); g.moveTo(8, 4); g.lineTo(8, 13); g.moveTo(4, 7); g.lineTo(12, 7); g.stroke();
+  g.strokeStyle = '#5a3f22';
+  g.lineWidth = 1.6;
+  g.beginPath(); g.moveTo(7, 3); g.lineTo(7, 12); g.moveTo(3, 6); g.lineTo(11, 6); g.stroke();
+  g.fillStyle = '#a4472f'; // coat
+  g.fillRect(5.5, 5, 3, 3.5);
+  g.fillStyle = '#d8b25c'; // straw hat
+  g.beginPath(); g.ellipse(7, 3, 2.6, 1.2, 0, 0, Math.PI * 2); g.fill();
+  return g.getImageData(0, 0, w, w);
 }

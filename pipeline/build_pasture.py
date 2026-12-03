@@ -1,8 +1,8 @@
 """Sheep country for the pasture districts (data/pasture/): dry stone walls, field barns,
 shepherds' huts, sheepfolds and fell land cover. Rules: worldgen/pasture.py.
 
-Run after build_world.py (and after build_forest.py if you have forests: walls stop at
-the woods).
+Run after build_world.py, and after build_forest.py and build_farmland.py if you have
+them: walls stop at the woods and at the farm patches.
 
 Outputs:
     data/pasture/walls.geojson      wall lines: fell (head-dyke), field, lane, fellside, fold
@@ -67,7 +67,7 @@ def feats(path: Path):
 
 
 # --- pre-pass at 50 m ------------------------------------------------------------------
-def prepass(coarse, world: Path, forest_dir: Path, dcfg, c, log):
+def prepass(coarse, world: Path, forest_dir: Path, dcfg, c, log, farm_dir: Path | None = None):
     res = coarse.res
     rows, cols = coarse.dem.shape
     tr = from_origin(coarse.x0, coarse.y0, res, res)
@@ -85,6 +85,9 @@ def prepass(coarse, world: Path, forest_dir: Path, dcfg, c, log):
     lakes = [to3857(shape(f["geometry"])) for f in feats(world / "lakes.geojson")]
     towns = [to3857(shape(f["geometry"])) for f in feats(world / "footprints.geojson")]
     forests = [to3857(shape(f["geometry"])) for f in feats(forest_dir / "forests.geojson")]
+    farms = [to3857(shape(f["geometry"])) for f in feats(farm_dir / "fields.geojson")] if farm_dir else []
+    farm_mask = burn(farms)
+    forests = forests + farms  # walls, huts and enclosure all stop at woods and farm patches alike
     d_river = distance_transform_edt(~burn(rivers, all_touched=True)) * res
     d_town = distance_transform_edt(~burn(towns)) * res
     blocked = burn(lakes) | burn(forests) | (coarse.shore_sd < 20)
@@ -151,7 +154,8 @@ def prepass(coarse, world: Path, forest_dir: Path, dcfg, c, log):
     else:
         dry = bleed = np.zeros((rows, cols), np.float32)
     pf = PastureFields(enclosure=enclosure, height=height, pasture=pasture_w, dry=dry, bleed=bleed, d_town=d_town,
-                       bracken_t=bracken_t, heather_t=heather_t)
+                       bracken_t=bracken_t, heather_t=heather_t,
+                       farm=gaussian_filter(farm_mask.astype(np.float32), 0.6) if farms else None)
     for i in ids:
         m = district == i
         log(f"  {regions[i]['properties'].get('name')}: {100 * (enclosure[m] > 0).mean():.0f}% walled")
@@ -371,6 +375,7 @@ def main() -> None:
     parser.add_argument("--world", type=Path, default=ROOT / "data" / "world")
     parser.add_argument("--forest", type=Path, default=ROOT / "data" / "forest")
     parser.add_argument("--coast", type=Path, default=ROOT / "data" / "coast")
+    parser.add_argument("--farmland", type=Path, default=ROOT / "data" / "farmland")
     parser.add_argument("--out", type=Path, default=ROOT / "data" / "pasture")
     parser.add_argument("--bbox", type=float, nargs=4, metavar=("W", "S", "E", "N"))
     parser.add_argument("--workers", type=int, default=None)
@@ -391,7 +396,7 @@ def main() -> None:
         b = _TO3857.transform(args.bbox[2], args.bbox[3])
         area = box(min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
     log("pre-pass")
-    pf, ctx = prepass(coarse, args.world, args.forest, dcfg, c, log)
+    pf, ctx = prepass(coarse, args.world, args.forest, dcfg, c, log, args.farmland)
     log("walls, fields, barns and huts")
     walls, buildings = build_vectors(coarse, pf, ctx, args.world, args.coast, dcfg, c, area, log)
     if area is not None:

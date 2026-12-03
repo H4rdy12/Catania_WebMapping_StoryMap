@@ -10,7 +10,7 @@ import musicConfig from '../../config/music.json';
 import { MusicControl, MusicPlayer, pickTrack } from './music.js';
 import { buildStyle } from './style.js';
 import { addTownMarkers } from './markers.js';
-import { addCatanFurniture } from './furniture/catan-furniture.js';
+import { addCataniaFurniture } from './furniture/catania-furniture.js';
 import './app.css';
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -57,12 +57,13 @@ async function init() {
 
   // Close-up relief from the 5 m height map and the 1 m coastline, if they've been built
   // (make dem5 / make coast, then make tiles).
-  const [reliefDetail, coastDetail, canopy, forests, landcover, pasture] = await Promise.all(
-    ['relief5', 'coast', 'canopy', 'forest', 'landcover', 'pasture'].map((name) => hasArchive(tilesUrl(name))));
+  const [reliefDetail, coastDetail, canopy, forests, landcover, pasture, farmland, farm] = await Promise.all(
+    ['relief5', 'coast', 'canopy', 'forest', 'landcover', 'pasture', 'farmland', 'farm']
+      .map((name) => hasArchive(tilesUrl(name))));
 
   const map = new maplibregl.Map({
     container: 'map',
-    style: buildStyle(palette, tilesUrl, { reliefDetail, coastDetail, canopy, forests, landcover, pasture }),
+    style: buildStyle(palette, tilesUrl, { reliefDetail, coastDetail, canopy, forests, landcover, pasture, farmland, farm }),
     bounds: worldBounds,
     // Hard limit: the view can never go past the edge of the paper.
     maxBounds: worldBounds,
@@ -114,7 +115,7 @@ async function init() {
   // Paper sheet, border, title, compass, scale bar and sea creatures, printed on
   // the map so they pan and zoom with it. Added last so it sits on top of everything.
   map.on('load', () => {
-    addCatanFurniture(map, {
+    addCataniaFurniture(map, {
       maplibregl,
       sheet,
       limitPan: false, // the map's own maxBounds above already does this

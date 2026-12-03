@@ -19,6 +19,7 @@ function terrainColour(palette, key) {
 
 export function buildStyle(palette, tilesUrl, {
   reliefDetail = false, coastDetail = false, canopy = false, forests = false, landcover = false, pasture = false,
+  farmland = false, farm = false,
 } = {}) {
   const relief = palette.relief.stops.flatMap(([h, c]) => [h, c]);
 
@@ -450,6 +451,59 @@ export function buildStyle(palette, tilesUrl, {
     });
   }
 
+  if (farmland) {
+    // Wheat country in the fields districts (pipeline/render_farmland.py): the patchwork of
+    // grain, green crop and plough, floodplain meadows and outcrops.
+    style.sources.farmland = { type: 'raster', url: `pmtiles://${tilesUrl('farmland')}`, tileSize: 256 };
+    const below = landcover ? 'pasture-cover' : reliefDetail ? 'relief-detail' : 'relief';
+    const after = style.layers.findIndex((l) => l.id === below) + 1;
+    style.layers.splice(after, 0, {
+      id: 'farm-cover', type: 'raster', source: 'farmland',
+      paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150 },
+    });
+  }
+
+  if (farm) {
+    // Hedgerows, dry stone walls, hedgerow trees and thatched farmsteads (pipeline/build_farmland.py),
+    // under the roads.
+    style.sources.farm = { type: 'vector', url: `pmtiles://${tilesUrl('farm')}` };
+    const at = style.layers.findIndex((l) => l.id === 'waterways-sea');
+    style.layers.splice(at, 0,
+      {
+        id: 'farm-walls', type: 'line', source: 'farm', 'source-layer': 'boundaries',
+        filter: ['==', ['get', 'kind'], 'wall'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#6b665d', 'line-width': z(13, 0.4, 16, 1.6), 'line-opacity': z(13, 0.5, 15, 0.9) },
+      },
+      {
+        id: 'farm-hedges', type: 'line', source: 'farm', 'source-layer': 'boundaries',
+        filter: ['==', ['get', 'kind'], 'hedge'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#3f5a2c', 'line-width': z(13, 0.6, 16, 3.4), 'line-opacity': z(13, 0.55, 15, 0.95) },
+      },
+      {
+        id: 'farm-trees-shadow', type: 'fill', source: 'farm', 'source-layer': 'trees',
+        paint: { 'fill-color': '#1e2a14', 'fill-opacity': 0.3, 'fill-translate': [1.5, 1.5] },
+      },
+      {
+        id: 'farm-trees', type: 'fill', source: 'farm', 'source-layer': 'trees',
+        paint: { 'fill-color': '#35512a', 'fill-outline-color': '#26391d' },
+      },
+      {
+        id: 'farm-scarecrows', type: 'symbol', source: 'farm', 'source-layer': 'scarecrows', minzoom: 15,
+        layout: { 'icon-image': 'scarecrow', 'icon-size': z(15, 0.7, 17, 1.2), 'icon-allow-overlap': true },
+      },
+      {
+        id: 'farm-buildings-shadow', type: 'fill', source: 'farm', 'source-layer': 'buildings',
+        paint: { 'fill-color': '#1e1a14', 'fill-opacity': 0.28, 'fill-translate': [1.5, 1.5] },
+      },
+      {
+        id: 'farm-buildings', type: 'fill', source: 'farm', 'source-layer': 'buildings',
+        paint: { 'fill-color': '#c9a865', 'fill-outline-color': '#6e5130' },
+      },
+    );
+  }
+
   if (pasture) {
     // Dry stone walls, field barns, shepherds' huts and sheepfolds (pipeline/build_pasture.py),
     // under the roads so walled lanes read as lanes.
@@ -483,7 +537,7 @@ export function buildStyle(palette, tilesUrl, {
     // Forest canopy (pipeline/render_forest.py): see-through, satellite-style tree cover,
     // drawn on the relief and under rivers, roads and towns.
     style.sources.canopy = { type: 'raster', url: `pmtiles://${tilesUrl('canopy')}`, tileSize: 256 };
-    const below = landcover ? 'pasture-cover' : reliefDetail ? 'relief-detail' : 'relief';
+    const below = farmland ? 'farm-cover' : landcover ? 'pasture-cover' : reliefDetail ? 'relief-detail' : 'relief';
     const after = style.layers.findIndex((l) => l.id === below) + 1;
     style.layers.splice(after, 0, {
       id: 'forest-canopy', type: 'raster', source: 'canopy',

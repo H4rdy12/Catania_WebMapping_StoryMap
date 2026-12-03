@@ -88,6 +88,7 @@ class PastureFields:
     d_town: np.ndarray  # metres to the nearest settlement footprint
     bracken_t: float
     heather_t: float
+    farm: np.ndarray | None = None  # 0..1 farm patches (build_farmland.py): no sheep, no walls
 
 
 def enclosure_noise(noise: Noise, X, Y, c) -> np.ndarray:
@@ -155,6 +156,8 @@ def cover_block(coarse: Coarse, pf: PastureFields, rivers: list, dcfg: dict, c: 
     edge = c["town_buffer_m"] * (1 + 0.3 * noise.fbm(X / 120 + 7.0, Y / 120 - 7.0, 2))
     out[(dt < edge) & (out != RUSHES)] = MEADOW
     out[dt < 30] = 0
+    if pf.farm is not None:  # under the farm patches: plain meadow (the farmland layer draws the fields)
+        out[(coarse.sample(pf.farm, xs, ys) > 0.5) & (out != 0)] = MEADOW
     out[past < 0.5] = 0
     bleed = coarse.sample(pf.bleed, xs, ys)
     if bleed.max() > 0:

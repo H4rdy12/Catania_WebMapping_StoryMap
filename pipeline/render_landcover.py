@@ -82,7 +82,7 @@ class Cover:
             self._src = rasterio.open(self.path)
         return self._src
 
-    def classes(self, z, px0, py0, w, h) -> np.ndarray:
+    def classes(self, z, px0, py0, w, h, band: int = 1) -> np.ndarray:
         pm = pixel_m(z)
         f = max(1, round(pm / self.res))
         xs = -HALF + (px0 + np.arange(w) + 0.5) * pm
@@ -94,7 +94,8 @@ class Cover:
         if c1 - c0 < 1 or r1 - r0 < 1:
             return np.zeros((h, w), np.uint8)
         oh, ow = max(1, -(-(r1 - r0) // f)), max(1, -(-(c1 - c0) // f))
-        a = self.src.read(1, window=Window(c0, r0, c1 - c0, r1 - r0), out_shape=(oh, ow), resampling=Resampling.nearest)
+        a = self.src.read(band, window=Window(c0, r0, c1 - c0, r1 - r0), out_shape=(oh, ow),
+                          resampling=Resampling.nearest)
         lx, ly = (c1 - c0) * self.res / ow, (r1 - r0) * self.res / oh
         ci = np.floor((xs - (self.x0 + c0 * self.res)) / lx).astype(int)
         ri = np.floor(((self.y0 - r0 * self.res) - ys) / ly).astype(int)
@@ -178,8 +179,16 @@ class Cover:
 _W: dict = {}
 
 
-def _init(path, seed, quality):
-    _W["c"] = Cover(Path(path), seed)
+# Renderers by name, so other land cover layers (render_farmland.py) reuse this tiler.
+RENDERERS = {"landcover": Cover}
+
+
+def _init(path, seed, quality, kind="landcover"):
+    if kind not in RENDERERS:  # a worker started by spawn: load the module that registers it
+        import importlib
+
+        importlib.import_module(f"render_{kind}")
+    _W["c"] = RENDERERS[kind](Path(path), seed)
     _W["q"] = quality
 
 
@@ -197,14 +206,15 @@ def _render(job):
     return out
 
 
-def main() -> None:
+def main(kind: str = "landcover", cover: Path | None = None, out: Path | None = None,
+         title: str = "Fell land cover for the pasture districts", doc: str | None = None) -> None:
     import yaml
 
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--cover", type=Path, default=ROOT / "data" / "pasture" / "landcover5.tif")
+    parser = argparse.ArgumentParser(description=doc or __doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--cover", type=Path, default=cover or ROOT / "data" / "pasture" / "landcover5.tif")
     parser.add_argument("--dem", type=Path, default=ROOT / "data" / "terrain" / "dem.tif")
     parser.add_argument("--config", type=Path, default=ROOT / "config" / "world.yml")
-    parser.add_argument("--out", type=Path, default=ROOT / "web" / "public" / "tiles" / "landcover.pmtiles")
+    parser.add_argument("--out", type=Path, default=out or ROOT / "web" / "public" / "tiles" / "landcover.pmtiles")
     parser.add_argument("--minzoom", type=int, default=8)
     parser.add_argument("--maxzoom", type=int, default=16)
     parser.add_argument("--quality", type=int, default=85)
@@ -236,7 +246,7 @@ def main() -> None:
 
     workers = args.workers or os.cpu_count() or 1
     tiles_out = []
-    with Pool(workers, initializer=_init, initargs=(str(args.cover), seed, args.quality)) as pool:
+    with Pool(workers, initializer=_init, initargs=(str(args.cover), seed, args.quality, kind)) as pool:
         for z in range(args.minzoom, args.maxzoom + 1):
             n = 2**z
             tx0, tx1 = int((x0 + HALF) / (2 * HALF) * n), int((x1 + HALF) / (2 * HALF) * n)
@@ -249,8 +259,8 @@ def main() -> None:
                     keep = [(i, j) for j in range(ny) for i in range(nx) if (bx + i, by + j) in have]
                     if keep:
                         jobs.append((z, bx, by, nx, ny, keep))
-            for out in pool.imap_unordered(_render, jobs):
-                tiles_out.extend(out)
+            for done in pool.imap_unordered(_render, jobs):
+                tiles_out.extend(done)
             print(f"  z{z}: {len(have)} tiles, {time.time() - started:.0f}s", flush=True)
 
     tiles_out.sort()
@@ -266,7 +276,7 @@ def main() -> None:
              "max_lon_e7": int(lon(x1) * 1e7), "max_lat_e7": int(lat(y0) * 1e7),
              "center_zoom": args.minzoom + 2,
              "center_lon_e7": int(lon((x0 + x1) / 2) * 1e7), "center_lat_e7": int(lat((y0 + y1) / 2) * 1e7)},
-            {"name": "landcover", "description": "Fell land cover for the pasture districts"},
+            {"name": kind, "description": title},
         )
     print(f"wrote {args.out.name}: {len(tiles_out)} tiles, z{args.minzoom}-{args.maxzoom}, "
           f"{args.out.stat().st_size / 1e6:.1f} MB, {time.time() - started:.0f}s")

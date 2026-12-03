@@ -16,12 +16,13 @@ The default settings live in code: the `DEFAULTS` dictionaries in `pipeline/worl
 6. [Transport network](#6-transport-network)
 7. [Forests and woodlands](#7-forests-and-woodlands)
 8. [Pastures (sheep country)](#8-pastures-sheep-country)
-9. [Map furniture and visual language](#9-map-furniture-and-visual-language)
-10. [Place names and labels](#10-place-names-and-labels)
-11. [Zoom plan](#11-zoom-plan)
-12. [Layer order](#12-layer-order)
-13. [Hosting](#13-hosting)
-14. [Status and roadmap](#14-status-and-roadmap)
+9. [Farmland (wheat country)](#9-farmland-wheat-country)
+10. [Map furniture and visual language](#10-map-furniture-and-visual-language)
+11. [Place names and labels](#11-place-names-and-labels)
+12. [Zoom plan](#12-zoom-plan)
+13. [Layer order](#13-layer-order)
+14. [Hosting](#14-hosting)
+15. [Status and roadmap](#15-status-and-roadmap)
 
 ---
 
@@ -70,13 +71,14 @@ make data      build_world.py       50 m world: board, height map, regions, rive
 make dem5      build_dem5.py        5 m height map, in blocks             → data/terrain/dem5.tif
 make coast     build_coast_hd.py    1 m coastline, in shore blocks         → data/coast/coastline.geojson
 make forest    build_forest.py      forests and woods at 5 m               → data/forest/
+make farmland  build_farmland.py    fields, hedges, walls, farmsteads      → data/farmland/, data/farm/
 make pasture   build_pasture.py     walls, barns, huts, fell land cover    → data/pasture/
 make tiles     build_tiles.sh       every PMTiles archive                  → web/public/tiles/
 ```
 
 Order matters:
 - `dem5` and `coast` share the shore field.
-- `forest` must run before `pasture`, because walls are kept out of woods.
+- `forest` must run before `farmland`, and `farmland` before `pasture`: fields keep out of woods, and pasture walls and sheep keep off the farm patches.
 - `tiles` packs whatever has been built.
 
 Shared machinery in `pipeline/worldgen/detail.py`:
@@ -405,7 +407,139 @@ All buildings are small, unnamed grey squares.
 
 ---
 
-## 9. Map furniture and visual language
+## 9. Farmland (wheat country)
+
+The fields districts are a European patchwork of grain, green crop and freshly ploughed fields, with hedgerows and dry stone walls.
+
+### Arable land
+
+- **Share:** about **60 %** of each fields district is arable. The 50 m pre-pass takes 20 % extra, to allow for the road buffers, settlement rings and tracks that cut into it.
+- **Field states,** by area of arable, chosen per field so the colours make a patchwork:
+
+  | State | Share |
+  |---|---|
+  | Ripe grain (gold) | 60 % |
+  | Green crop | 10 % |
+  | Freshly ploughed (brown furrows) | 30 % |
+
+- **Never ploughed:**
+  - slopes over 14 %;
+  - the floodplain;
+  - rock outcrops;
+  - lakes, woods and the shore (40 m).
+- **Kept clear:**
+
+  | Feature | Clearance |
+  |---|---|
+  | King's roads | 25 m |
+  | Major roads | 18 m |
+  | Minor roads | 15 m |
+  | Rivers, lakes | 30 m |
+  | Settlements | 250 m ring |
+  | Cities | 400 m ring |
+
+### Floodplain
+
+- **Rule:** land within a set height of its nearest river is floodplain:
+
+  | River order | Height |
+  |---|---|
+  | 1 | 0.5 m |
+  | 2 | 1.2 m |
+  | 3 | 2.2 m |
+  | 4+ | 3 m |
+
+  Floodplain reaches at most 1.8 km from the river.
+- **Cover:** wet meadow, with reed beds along the water and boggy reed patches in the wettest hollows.
+
+### Rock outcrops
+
+- About **3 %** of each district.
+- Scattered gravelly knolls on the higher ground: noise blobs nudged up onto rises.
+- Kept off river bluffs and at least 500 m from the floodplain.
+- Drawn as broken gravel and stone with grass between, not as solid slabs.
+
+### Field layout
+
+- **Blocks:** the land is divided into blocks about 0.7–1.3 km across, each with its own grain. A block runs along its nearest road (within 1.5 km), or otherwise across the slope.
+- **Fields:** each block is split into a rectangular patchwork:
+  - Field sides are **at most 2:1**, so there are no long thin strips.
+  - The size is re-rolled as the block is divided (log-normal spread), so sizes are very mixed. Most fields are 0.5–10 ha, with some larger.
+  - Fields average smaller near villages (about 120 m sides) and larger on the open plain (about 360 m).
+  - 12 % of fields stay big on purpose.
+  - 15 % are merged with a neighbour into L shapes and bigger blocks.
+- **Straight lines:** hedges wander only about 6 m off straight.
+- **Edges:** a 3 m grass headland runs inside every boundary, and a 6 m grass track between blocks.
+
+### Boundaries
+
+- **Hedges and walls:** about 40 % of the boundary length is dry stone wall and 60 % hedgerow.
+  - Walls go on higher ground and round the outcrops; hedges on the lower land.
+  - A large-scale noise field keeps each kind in stretches about 120 m long or more, rather than alternating field by field.
+- **Hedgerow trees:** every 60–160 m along hedges, 45 % chance, crowns 4–7 m.
+
+### In the fields
+
+- **Lone trees and scarecrows:** about one field in ten gets one, at least 15 m inside the boundary. Two-thirds are lone trees (crowns 8–13 m) and one third are scarecrows.
+- **Farmsteads:**
+  - About one for every 40–80 ha of arable.
+  - Each is an L-shaped farmhouse and a barn round a yard (with a shed at some), in a field corner, preferably near a road.
+  - At least 400 m apart.
+  - Roofs are thatched.
+
+### Across the borders
+
+- **Bleeding edge:** the fields spill up to **700 m** over the border into neighbouring forest, pasture and hills, thinning as they go. They don't spill into the mountains or the desert.
+- **Desert edge:** approaching the desert, the farmland thins out on its own side over **4.5 km**, applied after the arable target so it always bites. The last **500 m** is bare. The unploughed ground parches in a ragged, dithered blend.
+
+### Farms in the other districts
+
+Farm patches cover about **4 %** of a district (**never more than 5 %**), placed where it makes sense:
+
+| District | Where | Crops (grain / green / ploughed) | Walls vs hedges |
+|---|---|---|---|
+| Pasture | Near settlements (within 2.5 km), outside their rings | 30 / 40 / 30 | 75 % walls |
+| Forest | Near settlements, outside their rings, where there are no trees | 50 / 20 / 30 | 15 % walls |
+| Hills | Near settlements, outside their rings | 50 / 20 / 30 | 60 % walls |
+| Mountains | **Coastal fringe only** (within 3 km of the shore), on the flattest, lowest ground; none inland | 45 / 30 / 25 | 90 % walls |
+| Desert | None | | |
+
+Pasture walls, huts and sheep keep off these patches.
+
+### Land cover classes (5 m)
+
+| Class | Notes |
+|---|---|
+| Grain, green crop, ploughed | Each field has its own shade (band 3) and direction (band 2) |
+| Margins and tracks | Grass headlands and tracks between blocks |
+| Grass | Unploughed land in the fields districts |
+| Wet meadow, reeds | The floodplain |
+| Rock outcrop | Gravel and stone |
+| Farmyard | Packed earth round the farm buildings |
+| Parched grass | Towards the desert |
+
+Outside the fields districts, only the fields themselves are drawn.
+
+### Rendering
+
+- **The patchwork (`farmland.pmtiles`, z8–16):** a see-through layer over the relief.
+  - Opacity rises with zoom: 0.25 at z8, 0.50 at z12, 0.72 at z14 and 0.85 at z16.
+  - Up to z11 the district reads as a soft mottle. From z12 the fields show.
+  - From z15, texture runs along each field's own direction: furrows in the plough, drill rows in the green crop, a fine grain in the wheat. There are also reeds and stones.
+  - The base colours are softened before the texture is added, so the blur doesn't wipe out the furrows.
+- **Vectors (`farm.pmtiles`, z13–16):**
+
+  | Feature | Style | From |
+  |---|---|---|
+  | Hedges | `#3f5a2c` | z13 |
+  | Walls | `#6b665d` | z13 |
+  | Tree crowns | With a drop shadow | z14 |
+  | Thatched buildings | `#c9a865` | z14 |
+  | Scarecrows | A small drawn icon | z15 |
+
+---
+
+## 10. Map furniture and visual language
 
 - **Name:** the map is **Catan** everywhere.
 - **Palette:**
@@ -433,7 +567,7 @@ All buildings are small, unnamed grey squares.
 
 ---
 
-## 10. Place names and labels
+## 11. Place names and labels
 
 *Designed, not yet built.*
 
@@ -468,7 +602,7 @@ All buildings are small, unnamed grey squares.
 
 ---
 
-## 11. Zoom plan
+## 12. Zoom plan
 
 | Zoom | What appears |
 |---|---|
@@ -479,22 +613,24 @@ All buildings are small, unnamed grey squares.
 | z11 | Minor roads, soft land cover patches |
 | z12 | Paths, footprints; open sea and 50 m coast stop |
 | z13 | 5 m relief, 1 m coastline, fell walls |
-| z14 | Field walls, land cover textures, small islets |
+| z13 | Hedges and field walls in the wheat country |
+| z14 | Field walls, land cover textures, small islets, farmsteads |
 | z15 | Most detailed relief tiles (enlarged above) |
+| z15 | Scarecrows, furrows and drill rows |
 | z16 | Tree crowns, barns and huts in full, sheep |
 
 ---
 
-## 12. Layer order
+## 13. Layer order
 
 From bottom to top:
 
 1. Sea and depth bands
 2. Relief: 50 m `relief`, then 5 m `relief-detail`
-3. `pasture-cover`, the fell land cover tint
+3. `pasture-cover`, the fell land cover tint, then `farm-cover`, the field patchwork
 4. `forest-canopy`
 5. Region borders, rivers and lakes
-6. `walls`, `buildings-shadow`, `buildings`
+6. `farm-walls`, `farm-hedges`, `farm-trees`, `farm-scarecrows`, `farm-buildings`, then the pasture `walls`, `buildings-shadow`, `buildings`
 7. Waterways, then roads by tier
 8. `coastline-hd`
 9. Footprints, settlement and city markers
@@ -503,17 +639,17 @@ From bottom to top:
 
 ---
 
-## 13. Hosting
+## 14. Hosting
 
 - **Tiles:** PMTiles on Cloudflare R2, read with HTTP range requests and a CORS rule.
 - **Site:** GitHub Pages or Cloudflare Pages.
 - **Builds:** heavy builds (5 m height map, 1 m coastline, forests, pastures) run locally or on a server, not in GitHub Actions.
-- **What gets uploaded:** large intermediates (`dem5.tif`, `forest5.tif`, `landcover5.tif`) stay local. Only `.pmtiles` files are uploaded.
+- **What gets uploaded:** large intermediates (`dem5.tif`, `forest5.tif`, `landcover5.tif`, `farm5.tif`) stay local. Only `.pmtiles` files are uploaded.
 - **DM tiles** sit behind Cloudflare Access or stay local. An unlisted public URL is not secret.
 
 ---
 
-## 14. Status and roadmap
+## 15. Status and roadmap
 
 **Built:**
 - the board and 50 m world (regions, rivers, lakes, relief);
@@ -522,6 +658,7 @@ From bottom to top:
 - settlements and cities with hex markers;
 - the transport network and ports;
 - forests;
+- farmland;
 - pastures;
 - the map furniture;
 - music by region.
@@ -531,5 +668,5 @@ From bottom to top:
 2. Town plans from each settlement's brief (`towns.pmtiles`): streets, buildings, the market square.
 3. Contours and coast bands from the 5 m and 1 m data.
 4. The labels system and name bank import.
-5. Treatments for the other resources in the same style as forests and pastures: fields (wheat), hills (brick), mountains (ore), desert.
+5. Treatments for the remaining resources in the same style: hills (brick), mountains (ore), desert.
 6. Story state: embargo roads, faction borders by era, places revealed to players.
