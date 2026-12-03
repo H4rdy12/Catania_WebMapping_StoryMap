@@ -10,6 +10,7 @@
 #   data/forest/forest5.tif -> web/public/tiles/canopy.pmtiles (z8-16, tree cover, if built)
 #   data/pasture/ -> web/public/tiles/pasture.pmtiles (z13-16, walls and small buildings, if built)
 #   data/pasture/landcover5.tif -> web/public/tiles/landcover.pmtiles (z8-16, fell land cover)
+#   data/water/ -> web/public/tiles/water.pmtiles (z8-16, 1 m lakes and rivers with depth bands, if built)
 #   data/farm/ -> web/public/tiles/farm.pmtiles (z13-16, hedges, walls, trees, farmsteads, if built)
 #   data/farmland/farm5.tif -> web/public/tiles/farmland.pmtiles (z8-16, the field patchwork)
 #   data/terrain/dem.tif -> web/public/tiles/relief.pmtiles  (shaded relief images, z5-12)
@@ -58,6 +59,7 @@ build_archive towns 13 17
 build_archive coast 12 16   # the 1 m coastline (`make coast`), if built
 build_archive forest 8 15   # named forests, woods and copses (`make forest`), if built
 build_archive pasture 13 16 # dry stone walls and small buildings (`make pasture`), if built
+build_archive water 8 16    # 1 m lakes and rivers with depth bands (`make water`), if built
 build_archive farm 13 16    # hedges, walls, trees, farmsteads, scarecrows (`make farmland`), if built
 
 # Height map -> shaded-relief image pyramid (TerraTexture), relief.pmtiles

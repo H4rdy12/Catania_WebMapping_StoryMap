@@ -1,7 +1,7 @@
 # Hex World Atlas — common tasks. Run `make help` to list them.
 PYTHON ?= python3
 
-.PHONY: help setup data dem5 coast forest farmland pasture tiles dev build preview test lint all clean
+.PHONY: help setup data dem5 coast water forest farmland pasture tiles dev build preview test lint all clean
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -18,6 +18,9 @@ dem5: ## Build the 5 m height map (data/terrain/dem5.tif) on top of the 50 m wor
 
 coast: ## Trace the 1 m coastline (data/coast/coastline.geojson) along the shore
 	$(PYTHON) pipeline/build_coast_hd.py
+
+water: ## 1 m lakes and rivers with depth bands (data/water/); after coast
+	$(PYTHON) pipeline/build_water_hd.py
 
 forest: ## Grow the forests, woods and copses (data/forest/) on the world
 	$(PYTHON) pipeline/build_forest.py

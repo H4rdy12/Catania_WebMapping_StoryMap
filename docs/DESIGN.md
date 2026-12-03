@@ -68,6 +68,7 @@ The default settings live in code: the `DEFAULTS` dictionaries in `pipeline/worl
 ```
 make data      build_world.py       50 m world: board, height map, regions, rivers, lakes,
                                     coast, settlements, roads, ports      → data/world/, data/terrain/dem.tif
+make water     build_water_hd.py    1 m lakes and rivers, depth bands       → data/water/
 make dem5      build_dem5.py        5 m height map, in blocks             → data/terrain/dem5.tif
 make coast     build_coast_hd.py    1 m coastline, in shore blocks         → data/coast/coastline.geojson
 make forest    build_forest.py      forests and woods at 5 m               → data/forest/
@@ -156,6 +157,35 @@ Shared machinery in `pipeline/worldgen/detail.py`:
 - **Cliffs stay low.** Rocky stretches get bluffs 3–8 m high, easing back over 400 m, because the coast is a low plain.
 - **The 1 m line** is traced with contourpy in 1,024 m shore blocks. Specks under 4 m² are dropped, the line is simplified by 0.25 m, and islets under 2 ha appear from z14.
 - **Ocean:** full resolution only in a 2 km coastal strip. The open sea stops at z12.
+
+### Lakes and rivers at 1 m
+
+- **Lake shores** are traced at 1 m, the same way as the coast:
+  - Each lake has its own field: the 50 m lake outline as a smooth signed distance, pushed in and out by fractal noise.
+  - Rockiness comes from the land behind, as for the coast: small coves, points and a rough edge on rocky shores; smooth bays elsewhere.
+  - The movement is calmer than the sea's: coves up to about 45 m, a rough edge of about 6 m, bays of about 14 m.
+  - The shore is held still within 150 m of river mouths, ferry landings, docks and lakeside towns.
+  - It is traced only in 512 m blocks along each shore. Interiors keep the 50 m lake.
+- **Rivers** become water shapes at close zoom, not just lines:
+  - The 50 m course is smoothed (Chaikin, 3 passes).
+  - Half-width by order is 3, 6, 10 or 15 m, the same as the channels cut in the 5 m height map. Within an order it grows a little with catchment.
+  - The width swells and narrows by up to 30 % along the river (at a 160 m scale).
+  - First-order rivers narrow to a trickle over 400 m at the source.
+  - The banks are slightly rough (±0.5 m).
+  - The outline is about 1 m accurate.
+- **Depth gradient,** like the sea's but lighter and more gradual. Water is drawn as nested depth bands, sorted so deeper water lies on top:
+
+  | Water | Depth rule |
+  |---|---|
+  | Lakes | Deepest point = 4 m × √(area in km²), between 3 and 30 m. Depth eases in from the shore over about 450 m. There are 19 bands, closest together at the shore so no steps show |
+  | Rivers | 5 bands across the river, shallow at the banks and deepest mid-stream: 1.2, 1.8, 2.6 or 3.5 m by order |
+
+  Colours run from `#a8d3e5` (0 m) to `#4a88b0` (30 m). They never get as dark as the open sea.
+- **River mouths:** where a river meets a lake, each river band runs on into the lake until the lake there is as deep as that band. So the shallow edges stop at the shore and the deep mid-channel carries furthest, up to 90 m, tapering and fading into the lake's own shading. At the sea, the river water runs on up to 50 m. The bank lines stop at the water's edge.
+- **Map:**
+  - The water layer takes over from the 50 m lakes at all zooms (z8–16).
+  - River shapes come in at z13. The river lines fade out between z13.5 and z15.5.
+  - Lake shore lines are drawn from z8, and river bank lines from z14.
 
 ---
 
@@ -612,7 +642,7 @@ Outside the fields districts, only the fields themselves are drawn.
 | z10 | Settlement names |
 | z11 | Minor roads, soft land cover patches |
 | z12 | Paths, footprints; open sea and 50 m coast stop |
-| z13 | 5 m relief, 1 m coastline, fell walls |
+| z13 | 5 m relief, 1 m coastline, river water shapes, fell walls |
 | z13 | Hedges and field walls in the wheat country |
 | z14 | Field walls, land cover textures, small islets, farmsteads |
 | z15 | Most detailed relief tiles (enlarged above) |
@@ -629,7 +659,7 @@ From bottom to top:
 2. Relief: 50 m `relief`, then 5 m `relief-detail`
 3. `pasture-cover`, the fell land cover tint, then `farm-cover`, the field patchwork
 4. `forest-canopy`
-5. Region borders, rivers and lakes
+5. Region borders, rivers, then `water-depth` (lakes and rivers, deepest on top), `lake-shore` and `river-banks`
 6. `farm-walls`, `farm-hedges`, `farm-trees`, `farm-scarecrows`, `farm-buildings`, then the pasture `walls`, `buildings-shadow`, `buildings`
 7. Waterways, then roads by tier
 8. `coastline-hd`

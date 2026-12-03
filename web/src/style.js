@@ -19,7 +19,7 @@ function terrainColour(palette, key) {
 
 export function buildStyle(palette, tilesUrl, {
   reliefDetail = false, coastDetail = false, canopy = false, forests = false, landcover = false, pasture = false,
-  farmland = false, farm = false,
+  farmland = false, farm = false, water = false,
 } = {}) {
   const relief = palette.relief.stops.flatMap(([h, c]) => [h, c]);
 
@@ -449,6 +449,36 @@ export function buildStyle(palette, tilesUrl, {
       id: 'pasture-cover', type: 'raster', source: 'landcover',
       paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150 },
     });
+  }
+
+  if (water) {
+    // Lakes and rivers at 1 m with depth bands (pipeline/build_water_hd.py): shaded like the
+    // sea, from a pale shallow shelf to deeper blue, but lighter and more gradual. They take
+    // over from the 50 m lakes; river lines fade out as the river shapes come in (z14-15.5).
+    style.sources.water = { type: 'vector', url: `pmtiles://${tilesUrl('water')}` };
+    const lakes = style.layers.findIndex((l) => l.id === 'lakes');
+    style.layers[lakes].layout = { visibility: 'none' };
+    const rivers = style.layers.find((l) => l.id === 'rivers');
+    rivers.paint['line-opacity'] = z(13.5, 0.9, 15.5, 0);
+    style.layers.splice(lakes + 1, 0,
+      {
+        id: 'water-depth', type: 'fill', source: 'water', 'source-layer': 'water_depth',
+        layout: { 'fill-sort-key': ['get', 'depth_m'] },
+        paint: {
+          'fill-color': ['interpolate', ['linear'], ['get', 'depth_m'],
+            0, '#a8d3e5', 1, '#97c9e0', 2.5, '#84bdd9', 5, '#72b0d0', 10, '#62a2c6', 18, '#5594bb', 30, '#4a88b0'],
+          'fill-antialias': true,
+        },
+      },
+      {
+        id: 'lake-shore', type: 'line', source: 'water', 'source-layer': 'lakes',
+        paint: { 'line-color': palette.water.river, 'line-width': z(10, 0.4, 16, 1.1), 'line-opacity': 0.8 },
+      },
+      {
+        id: 'river-banks', type: 'line', source: 'water', 'source-layer': 'rivers', minzoom: 14,
+        paint: { 'line-color': palette.water.river, 'line-width': z(14, 0.3, 16, 0.8), 'line-opacity': 0.7 },
+      },
+    );
   }
 
   if (farmland) {

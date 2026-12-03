@@ -79,7 +79,10 @@ def polygons_from(field2d, xs, ys, mask, min_area=4e4):
     """Polygons where field2d > 0 inside mask (50 m contour, like the pasture's walled land)."""
     r0, r1 = np.nonzero(mask.any(1))[0][[0, -1]]
     c0, c1 = np.nonzero(mask.any(0))[0][[0, -1]]
-    sub = np.where(mask, field2d, -9.0)[max(r0 - 1, 0):r1 + 2, max(c0 - 1, 0):c1 + 2]
+    # Clip and soften before tracing, so the edges against blocked 50 m cells (floodplain,
+    # rings, outcrops) come out as smooth curves rather than 50 m stair steps.
+    sub = np.where(mask, np.clip(field2d, -1.0, 1.0), -1.0)[max(r0 - 1, 0):r1 + 2, max(c0 - 1, 0):c1 + 2]
+    sub = gaussian_filter(sub, 1.0)
     sx, sy = xs[max(c0 - 1, 0):c1 + 2], ys[max(r0 - 1, 0):r1 + 2]
     gen = contourpy.contour_generator(sx, sy[::-1], sub[::-1], fill_type=contourpy.FillType.OuterOffset)
     pts, offs = gen.filled(0.0, 1e9)
