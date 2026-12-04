@@ -1,0 +1,31 @@
+/* The wooden music box button (music-box.js) */
+.music-box-ctrl { background: none !important; box-shadow: none !important; }
+.music-box {
+  display: block; width: 56px; height: 60px; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+.music-box:focus-visible { outline: 2px solid #e0ac3c; outline-offset: 3px; border-radius: 8px; }
+.music-box:hover svg { transform: rotate(6deg); }
+.music-box svg { transition: transform 0.2s ease-out; overflow: visible; }
+
+/* notes only while playing; each drifts up out of the lid and fades, in turn */
+.music-box-note { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.music-box.is-on .music-box-note { animation: music-box-rise 2.4s ease-out infinite; }
+.music-box.is-on .music-box-note.n2 { animation-delay: 0.8s; }
+.music-box.is-on .music-box-note.n3 { animation-delay: 1.6s; }
+@keyframes music-box-rise {
+  0% { opacity: 0; transform: translateY(8px); }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-box.is-on .music-box-note { animation: none; opacity: 1; }
+}
+
+/* Bottom-left stack, as in the mockup: music box on top, then the compass, then zoom */
+.maplibregl-ctrl-bottom-left { display: flex; flex-direction: column; align-items: flex-start; }
+.maplibregl-ctrl-bottom-left > .maplibregl-ctrl { float: none; }
+.maplibregl-ctrl-bottom-left > .music-box-ctrl { order: 1; }
+.maplibregl-ctrl-bottom-left > .journey-compass-ctrl { order: 2; }
+.maplibregl-ctrl-bottom-left > .maplibregl-ctrl-group { order: 3; }

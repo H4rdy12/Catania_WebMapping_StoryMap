@@ -7,10 +7,13 @@ import { PMTiles, Protocol } from 'pmtiles';
 
 import palette from '../../config/palette.json';
 import musicConfig from '../../config/music.json';
-import { MusicControl, MusicPlayer, pickTrack } from './music.js';
+import { MusicPlayer, pickTrack } from './music.js';
+import { MusicBoxControl } from './music-box.js';
 import { buildStyle } from './style.js';
 import { addTownMarkers } from './markers.js';
 import { addCatanFurniture } from './furniture/catan-furniture.js';
+import { addCatanDirections } from './directions/catan-directions.js';
+import './directions/catan-directions.css';
 import './app.css';
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -22,6 +25,8 @@ maplibregl.addProtocol('pmtiles', protocol.tile);
 // Resolve relative to the page, so it works locally and under /<repo>/ on GitHub Pages.
 const asset = (path) => new URL(path, document.baseURI).href;
 const tilesUrl = (name) => asset(`tiles/${name}.pmtiles`);
+
+let journey = null; // the journey planner, once its route graph has loaded
 
 const params = new URLSearchParams(location.search);
 const DEBUG = params.has('debug');
@@ -124,6 +129,11 @@ async function init() {
       creatures: CREATURES.map((c) => ({ id: c.id, lngLat: c.lngLat, lore: card(c.title, c.lore, 'creature') })),
       popupClassName: 'atlas-popup',
     });
+
+    // Hexle Maps: the brass compass (bottom-left) opens the journey planner.
+    addCatanDirections(map, { maplibregl, url: asset('tiles/routing.json') })
+      .then((j) => { journey = j; window.journey = j; })
+      .catch((err) => console.warn('Journey planner unavailable:', err.message));
   });
 
   setupHover(map);
@@ -135,7 +145,7 @@ async function init() {
 function setupMusic(map) {
   let control;
   const player = new MusicPlayer(musicConfig, asset, () => control?.render());
-  control = new MusicControl(player);
+  control = new MusicBoxControl(player);
   map.addControl(control, 'bottom-left');
 
   // Re-pick the track whenever the view settles (after a pan, zoom or fly-to).
@@ -169,6 +179,7 @@ function setupPopups(map) {
   const popup = new maplibregl.Popup({ maxWidth: '280px', className: 'atlas-popup' });
 
   map.on('click', (e) => {
+    if (journey?.isPicking()) return; // clicks are choosing A and B for the journey planner
     const [place] = map.queryRenderedFeatures(e.point, {
       layers: ['cities-hex', 'settlements-hex', 'cities-label', 'settlements-label'],
     });
