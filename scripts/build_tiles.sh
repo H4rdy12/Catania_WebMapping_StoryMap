@@ -13,6 +13,8 @@
 #   data/water/ -> web/public/tiles/water.pmtiles (z8-16, 1 m lakes and rivers with depth bands, if built)
 #   data/farm/ -> web/public/tiles/farm.pmtiles (z13-16, hedges, walls, trees, farmsteads, if built)
 #   data/farmland/farm5.tif -> web/public/tiles/farmland.pmtiles (z8-16, the field patchwork)
+#   data/brickworks/ -> web/public/tiles/brickworks.pmtiles (z13-16, works, site buildings, tracks, if built)
+#   data/brick/brick5.tif -> web/public/tiles/brick.pmtiles (z8-16, brick country land cover)
 #   data/terrain/dem.tif -> web/public/tiles/relief.pmtiles  (shaded relief images, z5-12)
 #   data/terrain/dem5.tif -> web/public/tiles/relief5.pmtiles (close-up relief, z13-15, if built)
 #
@@ -61,6 +63,7 @@ build_archive forest 8 15   # named forests, woods and copses (`make forest`), i
 build_archive pasture 13 16 # dry stone walls and small buildings (`make pasture`), if built
 build_archive water 8 16    # 1 m lakes and rivers with depth bands (`make water`), if built
 build_archive farm 13 16    # hedges, walls, trees, farmsteads, scarecrows (`make farmland`), if built
+build_archive brickworks 13 16 # brickworks, quarry and pit buildings, tracks, footpaths (`make brick`), if built
 
 # Height map -> shaded-relief image pyramid (TerraTexture), relief.pmtiles
 if [ -f "$ROOT/data/terrain/dem.tif" ]; then
@@ -82,6 +85,11 @@ if [ -f "$ROOT/data/farmland/farm5.tif" ]; then
   echo "rendering farmland.pmtiles from data/farmland/farm5.tif"
   "${PYTHON:-python3}" "$ROOT/pipeline/render_farmland.py"
 fi
+# Brick country land cover, if built (`make brick`)
+if [ -f "$ROOT/data/brick/brick5.tif" ]; then
+  echo "rendering brick.pmtiles from data/brick/brick5.tif"
+  "${PYTHON:-python3}" "$ROOT/pipeline/render_brick.py"
+fi
 # Fell land cover for the pasture districts, if built (`make pasture`)
 if [ -f "$ROOT/data/pasture/landcover5.tif" ]; then
   echo "rendering landcover.pmtiles from data/pasture/landcover5.tif"
@@ -92,4 +100,7 @@ fi
 
 # The web app reads bounds/centre/zooms from here.
 cp "$ROOT/data/world/meta.json" "$OUT/meta.json"
+
+# Route graph for the journey planner (roads + waterways + height map).
+"${PYTHON:-python3}" "$ROOT/pipeline/build_routing.py"
 ls -lh "$OUT"

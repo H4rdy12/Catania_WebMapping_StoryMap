@@ -96,3 +96,14 @@ def test_blocks_join_without_seams(world):
     right, a3 = cover_block(coarse, ff, fields, [], [], dcfg, c, 3000.0, 6000.0, 200, 200)
     assert np.array_equal(whole, np.hstack([left, right]))
     assert np.array_equal(a1, np.hstack([a2, a3]))
+
+
+def test_nothing_drawn_under_the_woods(world):
+    coarse, ff, fields, dcfg, c = world
+    res = dcfg["resolution_m"]
+    wood = box(5200, 2600, 6800, 3800)  # on open grass, off the floodplain
+    out, _ = cover_block(coarse, ff, fields, [], [], dcfg, c, 0.0, 8000.0, 1600, 1600, [wood])
+    xs = (np.arange(1600) + 0.5) * res
+    X, Y = np.meshgrid(xs, 8000.0 - xs)
+    assert (out[(X > 5210) & (X < 6790) & (Y > 2610) & (Y < 3790)] == 0).all()
+    assert (out[(X > 5000) & (X < 5150) & (Y > 2700) & (Y < 3700)] > 0).all()

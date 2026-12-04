@@ -10,6 +10,7 @@ data/**/*.geojson
 data/**/*.fgb
 data/**/*.tif
 data/**/meta.json
+data/**/*.npz
 
 # Python
 __pycache__/
@@ -29,3 +30,8 @@ node_modules/
 
 # Patch files applied locally
 *.patch
+*.orig
+*.rej
+
+# Rebuild logs (scripts/rebuild_all.sh)
+logs/

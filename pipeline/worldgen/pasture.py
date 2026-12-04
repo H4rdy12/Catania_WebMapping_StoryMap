@@ -114,8 +114,9 @@ def heather_noise(noise: Noise, X, Y) -> np.ndarray:
 
 
 def cover_block(coarse: Coarse, pf: PastureFields, rivers: list, dcfg: dict, c: dict,
-                x0: float, y0: float, w: int, h: int) -> np.ndarray:
-    """Land cover class per pixel of a w x h block (0 outside pasture districts)."""
+                x0: float, y0: float, w: int, h: int, woods: list | tuple = ()) -> np.ndarray:
+    """Land cover class per pixel of a w x h block (0 outside pasture districts, and 0
+    under the woods: where there is forest there is no pasture)."""
     res = dcfg["resolution_m"]
     noise = Noise(dcfg["seed"] + c["cover"]["seed_offset"])
     xs = x0 + (np.arange(w) + 0.5) * res
@@ -159,6 +160,13 @@ def cover_block(coarse: Coarse, pf: PastureFields, rivers: list, dcfg: dict, c: 
     if pf.farm is not None:  # under the farm patches: plain meadow (the farmland layer draws the fields)
         out[(coarse.sample(pf.farm, xs, ys) > 0.5) & (out != 0)] = MEADOW
     out[past < 0.5] = 0
+    if len(woods):  # the forest's own outlines, at 5 m: nothing grazes under the trees
+        from rasterio.features import rasterize
+        from rasterio.transform import from_origin
+
+        under = rasterize(((g, 1) for g in woods), out_shape=(h, w), transform=from_origin(x0, y0, res, res),
+                          fill=0, dtype="uint8")
+        out[under > 0] = 0
     bleed = coarse.sample(pf.bleed, xs, ys)
     if bleed.max() > 0:
         tuft = 0.5 + 0.5 * noise.fbm(X / 40 - 3.0, Y / 40 + 3.0, 2)

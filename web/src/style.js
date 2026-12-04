@@ -19,7 +19,7 @@ function terrainColour(palette, key) {
 
 export function buildStyle(palette, tilesUrl, {
   reliefDetail = false, coastDetail = false, canopy = false, forests = false, landcover = false, pasture = false,
-  farmland = false, farm = false, water = false,
+  farmland = false, farm = false, water = false, brick = false, brickworks = false,
 } = {}) {
   const relief = palette.relief.stops.flatMap(([h, c]) => [h, c]);
 
@@ -477,6 +477,91 @@ export function buildStyle(palette, tilesUrl, {
       {
         id: 'river-banks', type: 'line', source: 'water', 'source-layer': 'rivers', minzoom: 14,
         paint: { 'line-color': palette.water.river, 'line-width': z(14, 0.3, 16, 0.8), 'line-opacity': 0.7 },
+      },
+    );
+  }
+
+  if (brick) {
+    // Brick country in the hills districts (pipeline/render_brick.py): a light rose-brown wash
+    // of heath, gorse and grass, with sandstone tors, quarries, spoil, clay pits and flooded pits.
+    style.sources.brick = { type: 'raster', url: `pmtiles://${tilesUrl('brick')}`, tileSize: 256 };
+    const after = style.layers.findIndex((l) => l.id === (reliefDetail ? 'relief-detail' : 'relief')) + 1;
+    style.layers.splice(after, 0, {
+      id: 'brick-cover', type: 'raster', source: 'brick',
+      paint: { 'raster-resampling': 'linear', 'raster-fade-duration': 150 },
+    });
+  }
+
+  if (brickworks) {
+    // Kilns, drying sheds, chimneys, quarry tracks and kiln smoke (pipeline/build_brick.py), under the roads.
+    style.sources.brickworks = { type: 'vector', url: `pmtiles://${tilesUrl('brickworks')}` };
+    const at = style.layers.findIndex((l) => l.id === 'waterways-sea');
+    const kind = (k) => ['==', ['get', 'kind'], k];
+    style.layers.splice(at, 0,
+      {
+        id: 'quarry-tracks', type: 'line', source: 'brickworks', 'source-layer': 'tracks',
+        filter: ['in', ['get', 'kind'], ['literal', ['quarry_track', 'pit_track']]],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#8a6a45', 'line-width': z(13, 0.6, 16, 2), 'line-dasharray': [2, 1.5] },
+      },
+      {
+        id: 'pit-footpaths', type: 'line', source: 'brickworks', 'source-layer': 'tracks', filter: kind('footpath'),
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': '#7a6a55', 'line-width': z(14, 0.6, 16, 1.4), 'line-dasharray': [1, 2] },
+      },
+      {
+        id: 'brickworks-drives', type: 'line', source: 'brickworks', 'source-layer': 'tracks', filter: kind('drive'),
+        layout: { 'line-cap': 'butt' },
+        paint: { 'line-color': '#b39c80', 'line-width': z(13, 1, 16, 5) },
+      },
+      {
+        id: 'brickworks-shadow', type: 'fill', source: 'brickworks', 'source-layer': 'buildings',
+        filter: ['in', ['get', 'kind'], ['literal', ['kiln', 'drying_shed', 'chimney', 'warehouse', 'quarry_office',
+          'cutting_shed', 'store', 'crane_base', 'pit_house', 'engine_house']]],
+        paint: { 'fill-color': '#1e1a14', 'fill-opacity': 0.3, 'fill-translate': [1.5, 1.5] },
+      },
+      {
+        id: 'site-buildings', type: 'fill', source: 'brickworks', 'source-layer': 'buildings',
+        filter: ['in', ['get', 'kind'], ['literal', ['quarry_office', 'cutting_shed', 'store', 'crane_base', 'pit_house', 'engine_house']]],
+        paint: { 'fill-color': '#8c7f6c', 'fill-outline-color': '#3a342c' },
+      },
+      {
+        id: 'site-ruins', type: 'fill', source: 'brickworks', 'source-layer': 'buildings', filter: kind('ruin'),
+        paint: { 'fill-color': '#7d7262', 'fill-opacity': 0.55, 'fill-outline-color': '#3a342c' },
+      },
+      {
+        id: 'brickworks-warehouses', type: 'fill', source: 'brickworks', 'source-layer': 'buildings', filter: kind('warehouse'),
+        paint: { 'fill-color': '#857f76', 'fill-outline-color': '#4a463f' },
+      },
+      {
+        id: 'brickworks-sheds', type: 'fill', source: 'brickworks', 'source-layer': 'buildings', filter: kind('drying_shed'),
+        paint: { 'fill-color': '#9c4a32', 'fill-outline-color': '#5a2a1c' },
+      },
+      {
+        id: 'brickworks-kilns', type: 'fill', source: 'brickworks', 'source-layer': 'buildings', filter: kind('kiln'),
+        paint: { 'fill-color': '#7a3a28', 'fill-outline-color': '#3b2a1a' },
+      },
+      {
+        id: 'brickworks-kiln-mouths', type: 'fill', source: 'brickworks', 'source-layer': 'buildings', filter: kind('kiln_mouth'),
+        paint: { 'fill-color': '#2b1d14' },
+      },
+      {
+        id: 'brickworks-chimneys', type: 'fill', source: 'brickworks', 'source-layer': 'buildings', filter: kind('chimney'),
+        paint: { 'fill-color': '#5a3a2a', 'fill-outline-color': '#2b1d14' },
+      },
+      {
+        id: 'kiln-smoke', type: 'symbol', source: 'brickworks', 'source-layer': 'smoke', minzoom: 15,
+        layout: { 'icon-image': 'smoke', 'icon-size': z(15, 0.6, 17, 1.3), 'icon-allow-overlap': true,
+          'icon-anchor': 'bottom-left' },
+        paint: { 'icon-opacity': z(15, 0.5, 16, 0.85) },
+      },
+      {
+        id: 'brickworks-units', type: 'symbol', source: 'brickworks', 'source-layer': 'units', minzoom: 14,
+        layout: {
+          'text-field': ['get', 'name'], 'text-font': FONT_REGULAR, 'text-size': z(14, 9, 16, 12),
+          'text-max-width': 7, 'text-padding': 2,
+        },
+        paint: { 'text-color': '#5a2a1c', 'text-halo-color': 'rgba(243, 231, 201, 0.85)', 'text-halo-width': 1.2 },
       },
     );
   }

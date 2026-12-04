@@ -75,3 +75,18 @@ def test_field_spacing_varies():
     d, _ = cKDTree(seeds).query(seeds, k=2)
     assert d[:, 1].min() > 0.45 * 100
     assert all(area.contains(Point(p)) for p in seeds)
+
+
+def test_no_pasture_under_the_woods(world):
+    from shapely.geometry import box
+
+    coarse, pf, dcfg, c = world
+    res = dcfg["resolution_m"]
+    wood = box(1000, 5000, 2500, 6500)
+    out = cover_block(coarse, pf, [], dcfg, c, 0.0, 8000.0, 1600, 1600, [wood])
+    xs = (np.arange(1600) + 0.5) * res
+    X, Y = np.meshgrid(xs, 8000.0 - xs)
+    inside = (X > 1010) & (X < 2490) & (Y > 5010) & (Y < 6490)
+    assert (out[inside] == 0).all()  # where there is forest there is no pasture
+    ring = (X > 900) & (X < 2600) & (Y > 4900) & (Y < 6600) & ~((X > 990) & (X < 2510) & (Y > 4990) & (Y < 6510))
+    assert (out[ring] > 0).mean() > 0.95  # right up to the trees

@@ -103,6 +103,26 @@ def to3857(geom):
     return shapely.transform(geom, lambda xy: np.column_stack(_TO3857.transform(xy[:, 0], xy[:, 1])))
 
 
+def polygons_3857(features) -> list:
+    """Polygon features read back from GeoJSON, in Web Mercator, repaired: the round trip
+    through lon/lat can leave a ring very slightly self-touching, which makes GEOS unions
+    fail ("side location conflict"). Keeps only the polygonal parts."""
+    out = []
+    for f in features:
+        g = shapely.make_valid(to3857(shapely.geometry.shape(f["geometry"])))
+        parts = getattr(g, "geoms", [g])
+        out += [p for p in parts if p.geom_type in ("Polygon", "MultiPolygon") and not p.is_empty]
+    return out
+
+
+def safe_union(geoms):
+    """Union that snaps to a 1 cm grid, which sidesteps GEOS topology errors on near-touching
+    rings. An empty Polygon if there is nothing to union."""
+    from shapely.geometry import Polygon
+
+    return shapely.union_all(geoms, grid_size=0.01) if len(geoms) else Polygon()
+
+
 def load_vectors(world: Path) -> dict:
     def feats(name):
         p = world / f"{name}.geojson"

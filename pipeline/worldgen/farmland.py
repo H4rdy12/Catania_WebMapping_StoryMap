@@ -143,7 +143,7 @@ def arable_noise(noise: Noise, X, Y, c) -> np.ndarray:
 
 
 def cover_block(coarse: Coarse, ff: FarmFields, fields: list, yards: list, rivers: list, dcfg: dict, c: dict,
-                x0: float, y0: float, w: int, h: int) -> tuple[np.ndarray, np.ndarray]:
+                x0: float, y0: float, w: int, h: int, woods: list | tuple = ()) -> tuple[np.ndarray, np.ndarray]:
     """Land cover class and field direction (degrees 0-179, 255 = none) per pixel of a
     w x h block (class 0 outside the fields districts).
 
@@ -206,6 +206,9 @@ def cover_block(coarse: Coarse, ff: FarmFields, fields: list, yards: list, river
     own = (out == MARGIN) | (out == GRAIN) | (out == GREEN) | (out == PLOUGHED) | (out == YARD)
     out[(farm < 0.5) & ~own] = 0
     out[dt < 30] = 0
+    if len(woods):  # where there is forest there is no grass, meadow or outcrop drawn under it
+        under = rasterize(((g, 1) for g in woods), out_shape=(h, w), transform=tr, fill=0, dtype="uint8")
+        out[under > 0] = 0
     ang[out == 0] = 255
     return out, ang
 

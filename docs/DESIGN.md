@@ -17,12 +17,13 @@ The default settings live in code: the `DEFAULTS` dictionaries in `pipeline/worl
 7. [Forests and woodlands](#7-forests-and-woodlands)
 8. [Pastures (sheep country)](#8-pastures-sheep-country)
 9. [Farmland (wheat country)](#9-farmland-wheat-country)
-10. [Map furniture and visual language](#10-map-furniture-and-visual-language)
-11. [Place names and labels](#11-place-names-and-labels)
-12. [Zoom plan](#12-zoom-plan)
-13. [Layer order](#13-layer-order)
-14. [Hosting](#14-hosting)
-15. [Status and roadmap](#15-status-and-roadmap)
+10. [Brick country (hills)](#10-brick-country-hills)
+11. [Map furniture and visual language](#11-map-furniture-and-visual-language)
+12. [Place names and labels](#12-place-names-and-labels)
+13. [Zoom plan](#13-zoom-plan)
+14. [Layer order](#14-layer-order)
+15. [Hosting](#15-hosting)
+16. [Status and roadmap](#16-status-and-roadmap)
 
 ---
 
@@ -73,13 +74,19 @@ make dem5      build_dem5.py        5 m height map, in blocks             → da
 make coast     build_coast_hd.py    1 m coastline, in shore blocks         → data/coast/coastline.geojson
 make forest    build_forest.py      forests and woods at 5 m               → data/forest/
 make farmland  build_farmland.py    fields, hedges, walls, farmsteads      → data/farmland/, data/farm/
+make brick    build_brick.py       quarries, clay pits, brickworks        → data/brick/, data/brickworks/
+make carve     carve_brick.py       quarries and pits dug into dem5.tif    → data/terrain/dem5.tif
 make pasture   build_pasture.py     walls, barns, huts, fell land cover    → data/pasture/
 make tiles     build_tiles.sh       every PMTiles archive                  → web/public/tiles/
+make routing   build_routing.py     the journey planner's route graph      → web/public/tiles/routing.json
+                                    (also run at the end of build_tiles.sh)
 ```
 
 Order matters:
 - `dem5` and `coast` share the shore field.
-- `forest` must run before `farmland`, and `farmland` before `pasture`: fields keep out of woods, and pasture walls and sheep keep off the farm patches.
+- `forest` must run before `farmland`, and `farmland` before `brick` and `pasture`: fields keep out of woods, and the brick sites, pasture walls and sheep keep off the farm patches.
+- `carve` runs after `dem5` and `brick`, and before `tiles` so the 5 m relief shows the cuts.
+- `scripts/rebuild_all.sh` runs it all in this order: world → dem5 → coast → water → forest → farmland → brick → carve → pasture → tiles.
 - `tiles` packs whatever has been built.
 
 Shared machinery in `pipeline/worldgen/detail.py`:
@@ -569,7 +576,85 @@ Outside the fields districts, only the fields themselves are drawn.
 
 ---
 
-## 10. Map furniture and visual language
+## 10. Brick country (hills)
+
+The three hills districts (Penton Tors, Silford Brickhills, Yarfell Tors) are the brick resource. **Geology decides the layout: sandstone on the high ground, clay in the valley floors, and brick and pottery works between them, along the roads out of each settlement.** Rules live in `pipeline/worldgen/brick.py`; `build_brick.py` places everything, `carve_brick.py` digs it into the height map and `render_brick.py` draws the land cover.
+
+### Colour
+
+- **A sandy wash** over the whole district (chosen over a rosier one): soft sandstone tan, far from the old strong terracotta. The hills hex in the title and the settlement markers keep the game's brick colour.
+- About **5–6 % greener meadow** (low ground, by streams and villages) and **4–5 % grey gravel and scree** (steep slopes, aprons below the tors) keep it from reading as one brick-coloured slab.
+
+### Land cover classes (5 m)
+
+| Class | Where |
+|---|---|
+| Heath, rough grass | Heath on the higher ground, grass below, in a ragged dithered mix |
+| Gorse | Patches with a yellow glint |
+| Sandstone tor | The top 2.5 % of each district's height |
+| Green meadow, gravel and scree | As above |
+| Quarry, spoil heap, clay pit, flooded pit, reeds, works yard | Under the sites |
+
+Nothing is drawn under the woods.
+
+### Quarries (sandstone)
+
+- About **0.05 per km², at least 20 per district**, 1–18 ha, at least 650 m apart.
+- Sited on the steepest mid-to-upper hillsides and escarpments, away from the tors and at least 600 m from a settlement.
+- Each has a spoil heap downslope and a cart track (`quarry_track`) to the nearest road, up to 3 km.
+- At the entrance: a **quarry office, cutting shed, store and crane base**.
+
+### Clay pits
+
+- About **0.05 per km², at least 12 per district**, 1–6 ha, on low, flat ground near rivers or towns.
+- **Working pits (about 70 %):** raw ochre, with a **pit house, engine house and drying shed** at the rim and a cart track (`pit_track`) to the road.
+- **Old pits (about 30 %): part-flooded, never full.** The whole pit is dug and its stepped walls show; the milky turquoise water sits well down inside, **set back 16–30 m from the rim** (at most a fifth of the pit's width), with a 4 m reed fringe at the waterline. Two **ruined buildings** at the rim and a footpath along the old track.
+- With no road within 3 km, the access runs to the nearest settlement instead.
+
+### Footpaths
+
+From every quarry and pit entrance, a **workers' footpath** wanders across the fields to the nearest settlement within 3 km.
+
+### Brickworks (Potteries-style)
+
+- **Works streets:** units are packed shoulder to shoulder along the roads out of each settlement, on both sides, 280–1,500 m from the edge of town. Every building connects to the road by its own drive.
+- **Per settlement:** cities 18–26 units, villages 8–12, harbour villages 5–8.
+- **Each unit:** a yard (55–80 m) with a warehouse, drying sheds, a row of 3–6 bottle kilns and a chimney. About 60 % of kilns smoke.
+- **Distribution centres:** 1–3 per settlement, at the end of the street, with 2–3 big warehouses.
+- **Names:** every unit is the district's first word and a number, for example **"Silford Unit 3"**. Labels from z14.
+
+### Carving the height map
+
+`carve_brick.py` digs the sites into `dem5.tif`, only under each site:
+
+| Site | Shape |
+|---|---|
+| Quarry | Stepped benches (6 m high, 9 m wide) cut back into the hill down to a floor at the entrance level; faces at most 35 m |
+| Clay pit | A stepped hollow 3–7 m deep |
+| Flooded pit | 2 m deeper |
+| Spoil heap | A mound 4–10 m high |
+
+It is safe to run again: the original heights of every window are saved in `data/brick/dem5_patches.npz` and restored newest first, only where the height map still holds what was carved. Rebuilding `dem5` simply leaves nothing to restore. Run it after `dem5` and `brick`; the 5 m relief is rendered from the carved height map in `tiles`.
+
+### Rendering
+
+- **Land cover (`brick.pmtiles`, z8–16):** opacity 0.55 at z8 rising to 0.72 at z16. Quarry bench stripes along each quarry's direction, gorse glints and ripples on pit water. Over quarries, spoil and pits the layer is 70 % lighter so the carved hillshade shows through; pit water stays solid.
+- **Vectors (`brickworks.pmtiles`, z13–16):**
+
+  | Feature | Style | From |
+  |---|---|---|
+  | Quarry and pit tracks | Brown line | z13 |
+  | Footpaths | Dotted `#7a6a55` | z14 |
+  | Drives | Thin line | z14 |
+  | Kilns, drying sheds, warehouses | Brick red and slate | z13 |
+  | Quarry and pit buildings | Stone `#8c7f6c` | z14 |
+  | Ruins | Faded stone | z14 |
+  | Kiln smoke | A drawn wisp | z15 |
+  | Unit names | Small regular type | z14 |
+
+---
+
+## 11. Map furniture and visual language
 
 - **Name:** the map is **Catan** everywhere.
 - **Palette:**
@@ -583,11 +668,17 @@ Outside the fields districts, only the fields themselves are drawn.
 
   Plus the six terrain tints. The sea is `#1f4e66`, and the "table" beyond the paper is `#2a1e14`.
 - **The paper's edge is the edge of the world.** The sheet is cut where the edge-of-the-world bands begin (`meta.sheet`), so the island fills the screen. The zoom-out limit is about z8.
+- **The key:** a full-height parchment column printed over the eastern sea, inside the sheet (`buildKey` in `web/src/furniture/catan-furniture.js`). From the top: the north arrow, centred; the scale bar centred under it; a light grey rule; the "Key" heading. Then one column of entries: settlements, lands, roads and paths, crossings, water routes, woodland, farmland, fells and pasture, and water depth.
+  - Swatches match the map style; land cover swatches are each class's average colour.
+  - The layout scales itself to the column's height, and the column narrows to its widest entry, so there is no empty right half. Rows stay close within a group; any spare height goes between groups. `columns: 2` gives a two-column layout instead.
+  - It is paper only: zoom out to read it, like a real map.
+  - The content is the `KEY_SECTIONS` list.
+  - `key: false` leaves it out, and `key: { at: [left, right] }` moves it.
 - **Furniture items:**
   - **Border:** a thin band of tiny hexes in a rosette pattern, a torn parchment edge, a neatline, corner rosettes and mid-side ornaments.
   - **Title:** top-left. "Catan" in Cinzel Decorative, brick red with a gold outline. Below it sit five terrain hexes and "Traveller's guide".
-  - **North arrow:** top-right, a parchment hexagon. Clicking it resets north.
-  - **Scale bar:** bottom-right, 8 hexes at a true distance, in leagues.
+  - **North arrow:** at the top of the key column, centred: a parchment hexagon. Clicking it resets north.
+  - **Scale bar:** centred under the north arrow: 8 hexes at a true distance, in leagues.
   - **Sea creatures:** hex mosaics. Click one for its lore.
 - **Lettering as geometry:** the furniture's few big words are font outlines (Cinzel Decorative, IM Fell English; both OFL), so no glyph server is needed. Map labels use normal SDF glyphs of the same fonts.
 - **Removed on purpose:**
@@ -597,7 +688,7 @@ Outside the fields districts, only the fields themselves are drawn.
 
 ---
 
-## 11. Place names and labels
+## 12. Place names and labels
 
 *Designed, not yet built.*
 
@@ -632,7 +723,7 @@ Outside the fields districts, only the fields themselves are drawn.
 
 ---
 
-## 12. Zoom plan
+## 13. Zoom plan
 
 | Zoom | What appears |
 |---|---|
@@ -646,21 +737,22 @@ Outside the fields districts, only the fields themselves are drawn.
 | z13 | Hedges and field walls in the wheat country |
 | z14 | Field walls, land cover textures, small islets, farmsteads |
 | z15 | Most detailed relief tiles (enlarged above) |
-| z15 | Scarecrows, furrows and drill rows |
+| z14 | Brickworks unit names, quarry and pit buildings, footpaths |
+| z15 | Scarecrows, furrows and drill rows, kiln smoke |
 | z16 | Tree crowns, barns and huts in full, sheep |
 
 ---
 
-## 13. Layer order
+## 14. Layer order
 
 From bottom to top:
 
 1. Sea and depth bands
 2. Relief: 50 m `relief`, then 5 m `relief-detail`
-3. `pasture-cover`, the fell land cover tint, then `farm-cover`, the field patchwork
+3. `pasture-cover`, the fell land cover tint, `farm-cover`, the field patchwork, then `brick-cover`
 4. `forest-canopy`
 5. Region borders, rivers, then `water-depth` (lakes and rivers, deepest on top), `lake-shore` and `river-banks`
-6. `farm-walls`, `farm-hedges`, `farm-trees`, `farm-scarecrows`, `farm-buildings`, then the pasture `walls`, `buildings-shadow`, `buildings`
+6. `farm-walls`, `farm-hedges`, `farm-trees`, `farm-scarecrows`, `farm-buildings`, then the pasture `walls`, `buildings-shadow`, `buildings`, then `quarry-tracks`, `pit-footpaths`, `brickworks-drives`, the site and brickworks buildings, `kiln-smoke` and `brickworks-units`
 7. Waterways, then roads by tier
 8. `coastline-hd`
 9. Footprints, settlement and city markers
@@ -669,17 +761,17 @@ From bottom to top:
 
 ---
 
-## 14. Hosting
+## 15. Hosting
 
 - **Tiles:** PMTiles on Cloudflare R2, read with HTTP range requests and a CORS rule.
 - **Site:** GitHub Pages or Cloudflare Pages.
 - **Builds:** heavy builds (5 m height map, 1 m coastline, forests, pastures) run locally or on a server, not in GitHub Actions.
-- **What gets uploaded:** large intermediates (`dem5.tif`, `forest5.tif`, `landcover5.tif`, `farm5.tif`) stay local. Only `.pmtiles` files are uploaded.
+- **What gets uploaded:** large intermediates (`dem5.tif`, `forest5.tif`, `landcover5.tif`, `farm5.tif`, `brick5.tif`, `dem5_patches.npz`) stay local. Only `.pmtiles` files are uploaded.
 - **DM tiles** sit behind Cloudflare Access or stay local. An unlisted public URL is not secret.
 
 ---
 
-## 15. Status and roadmap
+## 16. Status and roadmap
 
 **Built:**
 - the board and 50 m world (regions, rivers, lakes, relief);
@@ -689,6 +781,7 @@ From bottom to top:
 - the transport network and ports;
 - forests;
 - farmland;
+- brick country (quarries, clay pits, brickworks, carved height map);
 - pastures;
 - the map furniture;
 - music by region.
@@ -698,5 +791,5 @@ From bottom to top:
 2. Town plans from each settlement's brief (`towns.pmtiles`): streets, buildings, the market square.
 3. Contours and coast bands from the 5 m and 1 m data.
 4. The labels system and name bank import.
-5. Treatments for the remaining resources in the same style: hills (brick), mountains (ore), desert.
+5. Treatments for the remaining resources in the same style: mountains (ore), desert.
 6. Story state: embargo roads, faction borders by era, places revealed to players.

@@ -40,7 +40,7 @@ from shapely.geometry import LineString, MultiPoint, Point, Polygon, box, mappin
 from shapely.strtree import STRtree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_dem5 import _TO3857, load_coarse, to3857
+from build_dem5 import _TO3857, load_coarse, polygons_3857, safe_union, to3857
 from worldgen.detail import DEFAULTS as DETAIL_DEFAULTS
 from worldgen.detail import merge
 from worldgen.export import to_wgs84
@@ -84,8 +84,8 @@ def prepass(coarse, world: Path, forest_dir: Path, dcfg, c, log, farm_dir: Path 
     rivers = [to3857(shape(f["geometry"])) for f in feats(world / "rivers.geojson")]
     lakes = [to3857(shape(f["geometry"])) for f in feats(world / "lakes.geojson")]
     towns = [to3857(shape(f["geometry"])) for f in feats(world / "footprints.geojson")]
-    forests = [to3857(shape(f["geometry"])) for f in feats(forest_dir / "forests.geojson")]
-    farms = [to3857(shape(f["geometry"])) for f in feats(farm_dir / "fields.geojson")] if farm_dir else []
+    forests = polygons_3857(feats(forest_dir / "forests.geojson"))
+    farms = polygons_3857(feats(farm_dir / "fields.geojson")) if farm_dir else []
     farm_mask = burn(farms)
     forests = forests + farms  # walls, huts and enclosure all stop at woods and farm patches alike
     d_river = distance_transform_edt(~burn(rivers, all_touched=True)) * res
@@ -179,7 +179,7 @@ def build_vectors(coarse, pf, ctx, world: Path, coast_dir: Path, dcfg, c, area, 
     land = shapely.union_all([to3857(shape(f["geometry"])) for f in coast]).buffer(-wcfg["shore_gap_m"])
     river_gap = shapely.union_all([g.buffer(wcfg["river_gap_m"]) for g in ctx["rivers"]]) if ctx["rivers"] else Polygon()
     lake_gap = shapely.union_all([g.buffer(wcfg["lake_gap_m"]) for g in ctx["lakes"]]) if ctx["lakes"] else Polygon()
-    forests = shapely.union_all(ctx["forests"]) if ctx["forests"] else Polygon()
+    forests = safe_union(ctx["forests"])
     towns = shapely.union_all(ctx["towns"]).buffer(c["town_buffer_m"]) if ctx["towns"] else Polygon()
     lane_tree = STRtree([g for g, _ in lanes]) if lanes else None
 
@@ -249,7 +249,7 @@ def build_vectors(coarse, pf, ctx, world: Path, coast_dir: Path, dcfg, c, area, 
         near_lanes = [lanes[j] for j in lane_tree.query(enclosed.buffer(50))] if lane_tree is not None else []
         lane_cut = shapely.union_all([g.buffer(wcfg["lane_half_m"][k], cap_style="flat") for g, k in near_lanes]) \
             if near_lanes else Polygon()
-        cut = shapely.union_all([river_gap, lake_gap, forests, towns, lane_cut])
+        cut = safe_union([river_gap, lake_gap, forests, towns, lane_cut])
         keep = warped_enclosed.intersection(land).difference(cut)
         fields = []
         for cell in merged:
@@ -259,7 +259,7 @@ def build_vectors(coarse, pf, ctx, world: Path, coast_dir: Path, dcfg, c, area, 
                     fields.append(q)
 
         gaps = shapely.union_all([river_gap.buffer(2), lake_gap, towns, land.boundary.buffer(1)])
-        fell = warped_enclosed.boundary.intersection(land).difference(shapely.union_all([gaps, forests, lane_cut]))
+        fell = warped_enclosed.boundary.intersection(land).difference(safe_union([gaps, forests, lane_cut]))
         lane_walls = lane_cut.boundary.intersection(warped_enclosed).difference(gaps) if not lane_cut.is_empty \
             else Polygon()
         inner = shapely.union_all([q.boundary for q in fields]).difference(
@@ -316,7 +316,7 @@ def build_vectors(coarse, pf, ctx, world: Path, coast_dir: Path, dcfg, c, area, 
 
         # Shepherds' huts out on the open fell, many with a sheepfold beside them.
         hcfg = c["huts"]
-        fell_land = dgeom.intersection(land).difference(shapely.union_all([warped_enclosed, forests, lake_gap, towns]))
+        fell_land = dgeom.intersection(land).difference(safe_union([warped_enclosed, forests, lake_gap, towns]))
         if area is not None:
             fell_land = fell_land.intersection(area)
         n_huts = round(hcfg["per_km2"] * fell_land.area / 1e6)

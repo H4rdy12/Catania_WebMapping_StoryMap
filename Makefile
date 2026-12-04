@@ -1,7 +1,7 @@
 # Hex World Atlas — common tasks. Run `make help` to list them.
 PYTHON ?= python3
 
-.PHONY: help setup data dem5 coast water forest farmland pasture tiles dev build preview test lint all clean
+.PHONY: help setup data dem5 coast water forest farmland brick carve pasture tiles routing dev build preview test lint all clean
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-8s %s\n", $$1, $$2}'
@@ -28,11 +28,20 @@ forest: ## Grow the forests, woods and copses (data/forest/) on the world
 farmland: ## Fields, hedges, walls, farmsteads (data/farmland/, data/farm/); after forest, before pasture
 	$(PYTHON) pipeline/build_farmland.py
 
+brick: ## Quarries, clay pits, brickworks and land cover for the hills (data/brick/, data/brickworks/); after farmland
+	$(PYTHON) pipeline/build_brick.py
+
+carve: ## Dig the quarries and pits into the 5 m height map (safe to re-run); after dem5 and brick
+	$(PYTHON) pipeline/carve_brick.py
+
 pasture: ## Walls, barns, huts and fell land cover for the pasture districts (data/pasture/)
 	$(PYTHON) pipeline/build_pasture.py
 
 tiles: data ## Build PMTiles into web/public/tiles/ (needs tippecanoe)
 	PYTHON=$(PYTHON) bash scripts/build_tiles.sh
+
+routing: ## Build the journey planner's route graph (web/public/tiles/routing.json)
+	$(PYTHON) pipeline/build_routing.py
 
 dev: ## Run the map locally at http://localhost:5173
 	npm run dev

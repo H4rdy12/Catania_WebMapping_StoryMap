@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Rebuild everything, in the order the layers depend on each other, then pack the tiles.
 #
-#   world -> dem5 -> coast -> water -> forest -> farmland -> pasture -> tiles
+#   world -> dem5 -> coast -> water -> forest -> farmland -> brick -> carve -> pasture -> tiles
 #
 #   water    needs coast     (rivers are trimmed at the sea)
 #   farmland needs forest    (fields keep out of the woods)
+#   brick    needs farmland  (quarries, pits and works keep off the fields)
+#   carve    needs dem5, brick (digs the quarries and pits into the 5 m height map;
+#                             safe to re-run, and the relief is rendered after it in tiles)
 #   pasture  needs farmland  (walls and sheep keep off the farm patches)
 #
 # Usage:
@@ -25,7 +28,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 PY="${PYTHON:-python3}"
 
-STEPS="world dem5 coast water forest farmland pasture tiles"
+STEPS="world dem5 coast water forest farmland brick carve pasture tiles"
 
 cmd_for() {
   case "$1" in
@@ -35,6 +38,8 @@ cmd_for() {
     water) echo "$PY pipeline/build_water_hd.py" ;;
     forest) echo "$PY pipeline/build_forest.py" ;;
     farmland) echo "$PY pipeline/build_farmland.py" ;;
+    brick) echo "$PY pipeline/build_brick.py" ;;
+    carve) echo "$PY pipeline/carve_brick.py" ;;
     pasture) echo "$PY pipeline/build_pasture.py" ;;
     tiles) echo "bash scripts/build_tiles.sh" ;;
   esac
@@ -47,13 +52,15 @@ what_for() {
     water) echo "1 m lakes and rivers with depth bands" ;;
     forest) echo "forests, woods and copses" ;;
     farmland) echo "fields, hedges, walls, farmsteads" ;;
+    brick) echo "brick country: quarries, clay pits, brickworks, land cover" ;;
+    carve) echo "quarries and pits dug into the 5 m height map" ;;
     pasture) echo "walls, barns, huts, fell land cover" ;;
     tiles) echo "every PMTiles archive into web/public/tiles/" ;;
   esac
 }
 is_step() { case " $STEPS " in *" $1 "*) return 0 ;; esac; return 1; }
 # Steps whose script takes --workers.
-WORKER_STEPS=" dem5 coast water forest farmland pasture "
+WORKER_STEPS=" dem5 coast water forest farmland brick pasture "
 
 from="" only="" workers="" tests=1 dry=0 skip=" "
 while [ $# -gt 0 ]; do

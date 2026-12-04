@@ -46,6 +46,7 @@ export function addTownMarkers(map) {
   };
   const addFarm = () => {
     if (!map.hasImage('scarecrow')) map.addImage('scarecrow', scarecrow(), { pixelRatio: RATIO });
+    if (!map.hasImage('smoke')) map.addImage('smoke', smoke(), { pixelRatio: RATIO });
   };
   if (map.isStyleLoaded()) { addAll(); addFarm(); }
   map.on('style.load', () => { addAll(); addFarm(); });
@@ -203,4 +204,19 @@ function scarecrow() {
   g.fillStyle = '#d8b25c'; // straw hat
   g.beginPath(); g.ellipse(7, 3, 2.6, 1.2, 0, 0, Math.PI * 2); g.fill();
   return g.getImageData(0, 0, w, w);
+}
+
+/** A faint wisp of kiln smoke drifting off to the north-east (z15+). */
+function smoke() {
+  const w = 26 * RATIO, h = 26 * RATIO;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.scale(RATIO, RATIO);
+  const puffs = [[3, 22, 2.6, 0.55], [7, 17, 3.4, 0.45], [12, 12, 4.2, 0.35], [18, 7, 5, 0.22]];
+  for (const [x, y, r, a] of puffs) {
+    g.fillStyle = `rgba(120, 112, 104, ${a})`;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  return g.getImageData(0, 0, w, h);
 }

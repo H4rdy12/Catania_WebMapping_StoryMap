@@ -47,7 +47,7 @@ from shapely.geometry import MultiPoint, Point, Polygon, box, mapping, shape
 from shapely.strtree import STRtree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_dem5 import _TO3857, load_coarse, to3857
+from build_dem5 import _TO3857, load_coarse, polygons_3857, safe_union, to3857
 from worldgen.detail import DEFAULTS as DETAIL_DEFAULTS
 from worldgen.detail import merge
 from worldgen.export import to_wgs84
@@ -118,7 +118,7 @@ def prepass(coarse, world: Path, forest_dir: Path, dcfg, c, log):
     lakes = [to3857(shape(f["geometry"])) for f in feats(world / "lakes.geojson")]
     fps = feats(world / "footprints.geojson")
     towns = [(to3857(shape(f["geometry"])), f["properties"].get("kind", "settlement")) for f in fps]
-    forests = [to3857(shape(f["geometry"])) for f in feats(forest_dir / "forests.geojson")]
+    forests = polygons_3857(feats(forest_dir / "forests.geojson"))
     d_town = (distance_transform_edt(~burn([g for g, _ in towns])) * res).astype(np.float32)
     d_city = distance_transform_edt(~burn([g for g, k in towns if k == "city"])) * res
     b = c["buffers"]
@@ -255,7 +255,7 @@ def build_vectors(coarse, ff, ctx, world: Path, coast_dir: Path, dcfg, c, area, 
     land = shapely.union_all([to3857(shape(f["geometry"])) for f in coast]).buffer(-b["shore_m"])
     rivers = shapely.union_all([g.buffer(b["river_m"]) for g, _ in ctx["rivers"]]) if ctx["rivers"] else Polygon()
     lakes = shapely.union_all([g.buffer(b["lake_m"]) for g in ctx["lakes"]]) if ctx["lakes"] else Polygon()
-    forests = shapely.union_all(ctx["forests"]) if ctx["forests"] else Polygon()
+    forests = safe_union(ctx["forests"])
     rings = shapely.union_all([g.buffer(b["city_m"] if k == "city" else b["settlement_m"]) for g, k in ctx["towns"]]) \
         if ctx["towns"] else Polygon()
 
@@ -465,8 +465,10 @@ def build_vectors(coarse, ff, ctx, world: Path, coast_dir: Path, dcfg, c, area, 
 _S: dict = {}
 
 
-def _init(dem, world, dcfg, c, ff, fields, yards):
+def _init(dem, world, dcfg, c, ff, fields, yards, forest_dir=None):
     _S["coarse"] = load_coarse(Path(dem), Path(world) / "regions.geojson", dcfg["shore"]["calm_m"])
+    woods = polygons_3857(feats(Path(forest_dir) / "forests.geojson")) if forest_dir else []
+    _S["woods"], _S["wtree"] = woods, (STRtree(woods) if woods else None)
     rivers = [(to3857(shape(f["geometry"])), 1) for f in feats(Path(world) / "rivers.geojson")]
     _S["rivers"], _S["rtree"] = rivers, (STRtree([g for g, _ in rivers]) if rivers else None)
     _S["fields"], _S["ftree"] = fields, (STRtree([g for g, *_ in fields]) if fields else None)
@@ -482,8 +484,9 @@ def _run(job):
     rv = [_S["rivers"][k] for k in _S["rtree"].query(bb)] if _S["rtree"] is not None else []
     fl = [_S["fields"][k] for k in _S["ftree"].query(bb)] if _S["ftree"] is not None else []
     yd = [_S["yards"][k] for k in _S["ytree"].query(bb)] if _S["ytree"] is not None else []
+    wd = [_S["woods"][k] for k in _S["wtree"].query(bb)] if _S["wtree"] is not None else []
     out, ang = cover_block(_S["coarse"], _S["ff"], [(g, cls, a) for g, cls, a, _ in fl], yd, rv, _S["dcfg"],
-                           _S["c"], bx0, by0, W, H)
+                           _S["c"], bx0, by0, W, H, wd)
     shade = np.zeros_like(out)
     if fl:
         from rasterio.transform import from_origin as fo
@@ -594,7 +597,8 @@ def main() -> None:
         dst.update_tags(1, values=", ".join(f"{k} {v}" for k, v in CLASS_NAMES.items()))
         dst.update_tags(2, values="field direction, degrees 0-179 (255 none)")
         dst.update_tags(3, values="per-field shade 0-255")
-        with Pool(workers, initializer=_init, initargs=(str(args.dem), str(args.world), dcfg, c, ff, fl, yards)) as pool:
+        with Pool(workers, initializer=_init, initargs=(str(args.dem), str(args.world), dcfg, c, ff, fl, yards,
+                                                                str(args.forest))) as pool:
             for n, (i, j, arr, ang, shade) in enumerate(pool.imap_unordered(_run, jobs), start=1):
                 win = Window(j * B, i * B, arr.shape[1], arr.shape[0])
                 dst.write(arr, 1, window=win)

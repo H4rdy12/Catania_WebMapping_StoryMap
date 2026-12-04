@@ -62,13 +62,14 @@ async function init() {
 
   // Close-up relief from the 5 m height map and the 1 m coastline, if they've been built
   // (make dem5 / make coast, then make tiles).
-  const [reliefDetail, coastDetail, canopy, forests, landcover, pasture, farmland, farm, water] = await Promise.all(
-    ['relief5', 'coast', 'canopy', 'forest', 'landcover', 'pasture', 'farmland', 'farm', 'water']
+  const [reliefDetail, coastDetail, canopy, forests, landcover, pasture, farmland, farm, water, brick, brickworks] =
+    await Promise.all(
+    ['relief5', 'coast', 'canopy', 'forest', 'landcover', 'pasture', 'farmland', 'farm', 'water', 'brick', 'brickworks']
       .map((name) => hasArchive(tilesUrl(name))));
 
   const map = new maplibregl.Map({
     container: 'map',
-    style: buildStyle(palette, tilesUrl, { reliefDetail, coastDetail, canopy, forests, landcover, pasture, farmland, farm, water }),
+        style: buildStyle(palette, tilesUrl, { reliefDetail, coastDetail, canopy, forests, landcover, pasture, farmland, farm, water, brick, brickworks }),
     bounds: worldBounds,
     // Hard limit: the view can never go past the edge of the paper.
     maxBounds: worldBounds,
