@@ -40,7 +40,7 @@ export const PALETTE = {
 export const DEFAULT_CREATURES = [
   { id: 'mermaid', at: [0.1385, 0.7442], size: 1,
     lore: '<b>The Mermaid of the Western Reef</b><br>Sailors say she sings before a storm.' },
-  { id: 'serpent', at: [0.8462, 0.6628], size: 1,
+  { id: 'serpent', at: [0.6685, 0.9234], size: 1, // south-east sea, clear of the key column
     lore: '<b>The Eastern Sea Serpent</b><br>Three humps, never four. Give it a wide berth.' },
 ];
 
@@ -424,8 +424,239 @@ function addText(F, str, font, size, x, y, fill, { anchor = 'start', dx = 0, dy 
   }
 }
 
+// ---------------------------------------------------------------------------
+// The key: a full-height printed column over the eastern sea. Swatches match the
+// map style (land cover swatches are each class's average colour). The compass and
+// scale bar sit at its top. Sizes are in design px and shrink to fit the column.
+// ---------------------------------------------------------------------------
+export const KEY_SECTIONS = [
+  { title: 'Settlements', items: [
+    ['Capital', { hex: '#e3c15a', r: 3.6, raised: true, gold: true }],
+    ['City', { hex: '#4f7a3a', r: 3.6, raised: true }],
+    ['Settlement', { hex: '#9cc160', r: 2.8 }],
+    ['Trade port 3:1, 2:1', { dot: '#f3e7c9', r: 3.1, ring: '#2b2418' }],
+    ['Natural harbour', { dot: '#cfe1ea', r: 3.1, ring: '#2b2418' }],
+  ] },
+  { title: 'Lands', lands: [['Fields', '#e3c15a'], ['Forest', '#4f7a3a'], ['Pasture', '#9cc160'],
+    ['Hills', '#c0643a'], ['Mountains', '#8a8a86'], ['Desert', '#d9b26a']] },
+  { title: 'Roads and paths', items: [
+    ['King\u2019s road', { line: '#a8361f', w: 1.3, casing: '#e8dcc0' }],
+    ['Major road', { line: '#8a6a45', w: 1.0, casing: '#e8dcc0' }],
+    ['Minor road', { line: '#9c7a52', w: 0.6 }],
+    ['Mountain trail', { line: '#2f6b3a', w: 0.8, dash: [2, 1.4] }],
+    ['Desert trail', { line: '#8a5a1c', w: 1.0, dash: [0.6, 1.4] }],
+    ['Footpath', { line: '#5e7f8f', w: 0.6, dash: [1.4, 1.4] }],
+  ] },
+  { title: 'Crossings', items: [
+    ['Bridge', { dot: '#e0ac3c', r: 2.1 }],
+    ['Footbridge', { dot: '#2f6b3a', r: 1.7 }],
+    ['Ford, stepping stones', { dot: '#3f7fb0', r: 1.7 }],
+    ['Ferry crossing', { dot: '#2e5f8a', r: 1.7 }],
+  ] },
+  { title: 'Water routes', items: [
+    ['Trade route by sea', { line: '#1d3f5e', w: 0.8, dash: [2.8, 1.8] }],
+    ['River boat', { line: '#2e5f8a', w: 1.0, dash: [0.6, 1.4] }],
+    ['Lake ferry', { line: '#2e5f8a', w: 0.8, dash: [2, 1.4] }],
+    ['Dock or ferry landing', { dot: '#2e5f8a', r: 1.5 }],
+  ] },
+  { title: 'Woodland', items: [
+    ['Broadleaf', { rect: '#34562a' }],
+    ['Conifer, pinewood', { rect: '#1e3a2a' }],
+    ['Lone or hedgerow tree', { dot: '#35512a', r: 1.9, ring: '#26391d' }],
+  ] },
+  { title: 'Farmland', items: [
+    ['Ripe grain', { rect: '#d4b460' }],
+    ['Green crop', { rect: '#7ea650' }],
+    ['Ploughed', { rect: '#846242' }],
+    ['Hedgerow', { line: '#3f5a2c', w: 1.4 }],
+    ['Dry stone wall', { line: '#6b665d', w: 0.7 }],
+    ['Farmstead', { rect: '#c9a865', ring: '#6e5130' }],
+    ['Scarecrow', { scarecrow: true }],
+  ] },
+  { title: 'Fells and pasture', items: [
+    ['In-bye grass, walled', { rect: '#92b860' }],
+    ['Rough grazing', { rect: '#acb070' }],
+    ['Bracken', { rect: '#a6723e' }],
+    ['Heather', { rect: '#a0867a' }],
+    ['Wet meadow, reeds', { rect: '#76a470' }],
+    ['Rock and scree', { rect: '#aea68e' }],
+    ['Barn or hut', { rect: '#8f8c86', ring: '#4a463f' }],
+  ] },
+  { title: 'Water depth', depth: ['#a8d3e5', '#97c9e0', '#84bdd9', '#72b0d0', '#62a2c6', '#4a88b0'] },
+];
+
+/**
+ * Draws the key column into F. `at` = [left, right] in design px (the sheet spans 15-665).
+ * The sections flow into `columns` side-by-side columns, balanced by height; everything
+ * is then scaled as large as fits the column's width and height, and the rows spread to
+ * fill the height, so the column is used edge to edge. Returns where the compass and
+ * scale bar go: at the top of the column, the compass centred with the scale bar centred
+ * beneath it, above the "Key" heading.
+ */
+function buildKey(F, D, k, { at = [500, 652], top = 24, bottom = 436, sections = KEY_SECTIONS, title = 'Key',
+  columns = 1, fit = true } = {}) {
+  const P = PALETTE;
+  let [kx0, kx1] = at;
+  const panel = '#f3e7c9';
+  // Base sizes in design px at scale 1.
+  const B = { title: 14, head: 10, row: 7.4, text: 5.4, headText: 6.2, lands: 13, depth: 13, gap: 3,
+    foot: 62, pad: 6, gutter: 8, swatch: 14 }; // `foot` = the compass and scale band, at the top
+  const M = (v) => v * k; // design px -> metres
+  const secH = (sec) => B.gap + B.head + (sec.items ? sec.items.length * B.row : sec.lands ? 2 * B.lands : B.depth);
+
+  // Flow the sections into columns, keeping their order, splitting as evenly as possible.
+  const cols = [[]];
+  const totalH = sections.reduce((n, sec) => n + secH(sec), 0);
+  let acc = 0;
+  for (const sec of sections) {
+    if (cols.length < columns && acc >= (totalH * cols.length) / columns - secH(sec) / 2 && cols.at(-1).length) cols.push([]);
+    cols.at(-1).push(sec);
+    acc += secH(sec);
+  }
+  const colH = cols.map((c) => c.reduce((n, sec) => n + secH(sec), 0));
+
+  // The widest thing in any column, at scale 1: swatch + label, or a heading.
+  const w1 = (t, font, size) => textWidth(t, font, M(size)) / k;
+  const needW = Math.max(
+    ...sections.flatMap((sec) => (sec.items ?? []).map(([t]) => B.swatch + 4 + w1(t, 'body', B.text))),
+    ...sections.map((sec) => w1(sec.title, 'title', B.headText)),
+    3 * w1('Mountains', 'body', 4.8) + 6,
+  );
+  // Hug the content: the height sets the size, then the left edge comes in so the column
+  // is only as wide as its widest row (keeping the right edge, by the sheet's border).
+  if (fit) {
+    const sH = (bottom - top - 2 * B.pad) / (B.title + Math.max(...colH) + B.foot);
+    const wantW = cols.length * (needW + 2) * sH + (cols.length - 1) * B.gutter + 2 * B.pad + 4 * sH;
+    kx0 = Math.max(kx0, kx1 - wantW);
+  }
+  const innerW = kx1 - kx0 - 2 * B.pad;
+  const colW = (innerW - (cols.length - 1) * B.gutter) / cols.length;
+  const availH = bottom - top - 2 * B.pad;
+  // As large as fits both ways; then spread the rows to fill any height left over.
+  const s = Math.min(colW / (needW + 2), availH / (B.title + Math.max(...colH) + B.foot));
+  const stretch = Math.max(1, (availH - (B.title + B.foot) * s) / (Math.max(...colH) * s));
+
+  // The panel: parchment with a double ink rule, printed over the sea.
+  const frame = (x0, y0, x1, y1, w, fill) => {
+    const [a, b] = D(x0, y0), [c, d] = D(x1, y1), t = M(w);
+    F.add([rectRing(a, d, c, b), rectRing(a + t, d + t, c - t, b - t).reverse()], fill, { top: 0 });
+  };
+  { const [a, b] = D(kx0, top), [c, d] = D(kx1, bottom); F.add([rectRing(a, d, c, b)], panel, { top: 0 }); }
+  frame(kx0, top, kx1, bottom, 0.6, P.ink);
+  frame(kx0 + 2.2, top + 2.2, kx1 - 2.2, bottom - 2.2, 0.25, P.ink);
+  const hrule = (x0, x1, y) => { const [a, yy] = D(x0, y), [c] = D(x1, y); F.add([rectRing(a, yy - M(0.15), c, yy + M(0.15))], P.ink, { top: 1 }); };
+  const text = (t, font, size, x, y, opts = {}) => { const [mx, my] = D(x, y); addText(F, t, font, M(size), mx, my, P.ink, { top: 3, ...opts }); };
+
+  const lx = kx0 + B.pad, rx = kx1 - B.pad;
+  // The compass and scale band comes first, at the top of the column.
+  const bandTop = top + B.pad, cr = 9 * s;
+  let y0 = bandTop + B.foot * s;
+  { // a light grey rule between the north arrow and scale bar and the key itself
+    const [a, yy] = D(lx + 10 * s, y0 - 3 * s), [c] = D(rx - 10 * s, y0 - 3 * s);
+    F.add([rectRing(a, yy - M(0.2 * s), c, yy + M(0.2 * s))], '#b3ab9c', { top: 1 });
+  }
+  y0 += 2 * s;
+  text(title, 'title', 10 * s, (kx0 + kx1) / 2, y0 + 10 * s, { anchor: 'middle' });
+  y0 += B.title * s;
+  hrule(lx + 6 * s, rx - 6 * s, y0 - 2 * s);
+
+  const ts = B.text * s, sw = B.swatch * s;
+  const swatch = (spec, x, yc) => {
+    const [x0, cy] = D(x, yc), x1 = x0 + M(sw), xm = (x0 + x1) / 2;
+    if (spec.rect) {
+      const h = M(4.6 * s);
+      if (spec.ring) F.add([rectRing(x0 - M(0.3), cy - h / 2 - M(0.3), x1 + M(0.3), cy + h / 2 + M(0.3))], spec.ring, { top: 1 });
+      F.add([rectRing(x0, cy - h / 2, x1, cy + h / 2)], spec.rect, { top: 2 });
+    } else if (spec.line) {
+      const w = M(spec.w * s);
+      if (spec.casing) F.add([rectRing(x0, cy - w / 2 - M(0.7 * s), x1, cy + w / 2 + M(0.7 * s))], spec.casing, { top: 1 });
+      if (spec.dash) {
+        const [on, off] = spec.dash.map((v) => M(v * s));
+        for (let a = x0; a < x1; a += on + off) F.add([rectRing(a, cy - w / 2, Math.min(a + on, x1), cy + w / 2)], spec.line, { top: 2 });
+      } else F.add([rectRing(x0, cy - w / 2, x1, cy + w / 2)], spec.line, { top: 2 });
+    } else if (spec.dot) {
+      const r = M(spec.r * s);
+      F.add([circleRing(xm, cy, r + M(0.35 * s))], spec.ring ?? P.ink, { top: 1 });
+      F.add([circleRing(xm, cy, r)], spec.dot, { top: 2 });
+    } else if (spec.hex) {
+      const r = M(spec.r * s);
+      if (spec.raised) F.hex(xm + M(0.6 * s), cy - M(0.6 * s), r, '#1e1a14', { top: 1, op: 0.6 });
+      F.hex(xm, cy, r + M((spec.gold ? 0.7 : 0.35) * s), spec.gold ? P.gold : P.ink, { top: 1 });
+      F.hex(xm, cy, r, spec.hex, { top: 2 });
+      if (spec.raised) { F.hex(xm, cy, r * 0.55 + M(0.2 * s), P.ink, { top: 2 }); F.hex(xm, cy, r * 0.55, spec.hex, { top: 3 }); }
+    } else if (spec.scarecrow) {
+      const b = M(0.55 * s);
+      F.add([rectRing(xm - b / 2, cy - M(3 * s), xm + b / 2, cy + M(3 * s))], '#5a3f22', { top: 2 });
+      F.add([rectRing(xm - M(2.6 * s), cy + M(1 * s), xm + M(2.6 * s), cy + M(1 * s) + b)], '#5a3f22', { top: 2 });
+      F.add([circleRing(xm, cy + M(3 * s), M(1.1 * s))], '#d8b25c', { top: 3 });
+    }
+  };
+
+  let lowest = y0;
+  cols.forEach((col, ci) => {
+    const cx0 = lx + ci * (colW + B.gutter), cx1 = cx0 + colW;
+    let y = y0;
+    // Rows stay close together (a little loosened at most); the spare height goes
+    // between the groups, so each group reads as one block.
+    const u = s * Math.min(stretch, 1.15);
+    const spare = bottom - B.pad - y0 - colH[ci] * u;
+    const between = col.length > 1 ? Math.min(Math.max(spare / (col.length - 1), 0), 26 * s) : 0;
+    col.forEach((sec, si) => {
+      if (si > 0) y += between;
+      y += B.gap * u;
+      text(sec.title, 'title', B.headText * s, cx0, y + 7 * s);
+      y += B.head * u;
+      if (sec.items) {
+        for (const [label, spec] of sec.items) {
+          const yc = y + (B.row * u) / 2;
+          swatch(spec, cx0, yc);
+          text(label, 'body', ts, cx0 + sw + 4 * s, yc + ts * 0.32);
+          y += B.row * u;
+        }
+      } else if (sec.lands) {
+        const cw = colW / 3;
+        sec.lands.forEach(([name, colr], i) => {
+          const cx = cx0 + cw * (i % 3 + 0.5), cy = y + Math.floor(i / 3) * B.lands * u + 4.5 * s;
+          const [hx, hy] = D(cx, cy);
+          F.hex(hx, hy, M(3.9 * s) + M(0.35 * s), P.ink, { top: 1 });
+          F.hex(hx, hy, M(3.9 * s), colr, { top: 2 });
+          text(name, 'body', 4.8 * s, cx, cy + 8.4 * s, { anchor: 'middle' });
+        });
+        y += B.lands * 2 * u;
+      } else if (sec.depth) {
+        const n = sec.depth.length, bw = colW / n, h = 4.6 * s;
+        sec.depth.forEach((colr, i) => {
+          const [a, b] = D(cx0 + i * bw, y + 1 * s), [c, d] = D(cx0 + (i + 1) * bw, y + 1 * s + h);
+          F.add([rectRing(a, d, c, b)], colr, { top: 2 });
+        });
+        { const [a, b] = D(cx0, y + 1 * s), [c, d] = D(cx1, y + 1 * s + h), t = M(0.25 * s);
+          F.add([rectRing(a - t, d - t, c + t, b + t), rectRing(a, d, c, b).reverse()], P.ink, { top: 3 }); }
+        text('Shallow', 'body', 4.8 * s, cx0, y + h + 6.5 * s);
+        text('Deep', 'body', 4.8 * s, cx1 - w1('Deep', 'body', 4.8 * s), y + h + 6.5 * s);
+        y += B.depth * u;
+      }
+    });
+    lowest = Math.max(lowest, y);
+  });
+  // A thin rule between the columns.
+  if (cols.length > 1) {
+    for (let ci = 1; ci < cols.length; ci++) {
+      const gx = lx + ci * (colW + B.gutter) - B.gutter / 2;
+      const [a, b] = D(gx, y0 + 2 * s), [, d] = D(gx, lowest);
+      F.add([rectRing(a - M(0.12), d, a + M(0.12), b)], P.ink, { top: 1, op: 0.5 });
+    }
+  }
+  // The compass centred at the top, the scale bar centred beneath it.
+  const mid = (lx + rx) / 2;
+  return {
+    compass: { at: [mid, bandTop + cr + 9 * s], r: cr },
+    scale: { cx: mid, y: bandTop + 2 * cr + 26 * s, maxPx: (rx - lx) * 0.8, size: 5.4 * s },
+  };
+}
+
 export function buildFurnitureGeoJSON(sheet, {
   title = 'Catan', subtitle = 'Traveller’s guide', unit = 'leagues', showTitle = true, showCompass = true, showScale = true,
+  key = true, // the printed key column over the eastern sea, with the compass and scale at its top; false to leave it off
   halo = PALETTE.parchment, // light outline behind dark lettering, so it reads on a dark sea; null to turn off
 } = {}) {
   const P = PALETTE;
@@ -433,6 +664,8 @@ export function buildFurnitureGeoJSON(sheet, {
   const D = (dx, dy) => [x0 + (dx - 15) * kx, y1 - (dy - 15) * ky]; // design px -> metres
   const F = new FeatureList();
   const L = (n, more = {}) => ({ top: n, ...more });
+  // The key column, if wanted; it decides where the compass and scale bar go.
+  const foot = key ? buildKey(F, D, k, key === true ? {} : key) : null;
   // Dark text with a parchment halo underneath (halo on level 0, text on level 1)
   const inkText = (str, font, size, x, y, fill, opts = {}) => {
     if (halo) {
@@ -464,14 +697,17 @@ export function buildFurnitureGeoJSON(sheet, {
   }
 
   if (showCompass) {
-    const [cx, cy] = D(624, 58), r = 11 * k, C = { compass: 1 };
+    const [cx, cy] = foot ? D(...foot.compass.at) : D(624, 58);
+    const r = (foot ? foot.compass.r : 11) * k, C = { compass: 1 };
     F.hex(cx, cy, r + 0.4 * k, P.ink, L(0, C));
     F.hex(cx, cy, r - 0.4 * k, P.parchment, L(1, C));
     F.add([hexRing(cx, cy, 0.72 * r + 0.2 * k), hexRing(cx, cy, 0.72 * r - 0.2 * k).reverse()], P.ink, L(2, C));
-    const w = 3 * k, tri = (ty, sx, fill) => F.add([[[cx, cy + ty], [cx + sx, cy], [cx, cy], [cx, cy + ty]]], fill, L(2, C));
+    const cs = r / (11 * k); // the compass's own scale (smaller in the key)
+    const w = 3 * k * cs, tri = (ty, sx, fill) => F.add([[[cx, cy + ty], [cx + sx, cy], [cx, cy], [cx, cy + ty]]], fill, L(2, C));
     tri(r, w, P.red); tri(r, -w, P.gold); tri(-r, w, P.parchment); tri(-r, -w, P.ink);
-    F.hex(cx, cy, 1.6 * k, P.red, L(3, C));
-    inkText('N', 'title', 11 * k, cx, cy + r + 3 * k, P.ink, { anchor: 'middle', compass: 1 });
+    F.hex(cx, cy, 1.6 * k * cs, P.red, L(3, C));
+    if (foot) addText(F, 'N', 'title', 11 * k * cs, cx, cy + r + 3 * k * cs, P.ink, { anchor: 'middle', compass: 1, top: 1 });
+    else inkText('N', 'title', 11 * k, cx, cy + r + 3 * k, P.ink, { anchor: 'middle', compass: 1 });
   }
 
   if (showScale) {
@@ -479,26 +715,31 @@ export function buildFurnitureGeoJSON(sheet, {
     const u = UNITS[unit] || UNITS.leagues;
     const latC = toLL([0, (y1 + sheetFrame(sheet).y0) / 2])[1];
     const cosLat = Math.cos((latC * Math.PI) / 180);
-    const maxD = (69.3 * k * cosLat) / u.m;                     // about the mockup's bar length
+    const barPx = foot ? foot.scale.maxPx : 69.3;              // the space the bar may take
+    const maxD = (barPx * k * cosLat) / u.m;
     const p = 10 ** Math.floor(Math.log10(maxD));
-    const dist = [4, 2, 1].map((f) => f * p).find((d) => d <= maxD);
+    const dist = (foot ? [5, 4, 3, 2.5, 2, 1.5, 1] : [4, 2, 1]).map((f) => f * p).find((d) => d <= maxD);
     const len = (dist * u.m) / cosLat;                          // mercator metres
-    const [lx, by] = D(555.67, 398);
-    const hw = len / 8, hr = hw / S3;
+    // In the key the bar is centred on cx; on its own it starts at a fixed spot.
+    const [lx, by] = foot ? (([x, y]) => [x - len / 2, y])(D(foot.scale.cx, foot.scale.y)) : D(555.67, 398);
+    const hw = len / 8, hr = hw / S3, ls = foot ? foot.scale.size : 11; // label size, design px
     for (let i = 0; i < 8; i++) {
       const hx = lx + hw / 2 + i * hw;
-      if (halo) F.hex(hx, by, hr + 0.8 * k, halo, L(0));
-      F.hex(hx, by, hr, P.ink, L(0));
-      F.hex(hx, by, hr - 0.5 * k, Math.floor(i / 2) % 2 === 0 ? P.ink : P.parchment, L(1));
+      if (halo && !foot) F.hex(hx, by, hr + 0.8 * k, halo, L(0));
+      F.hex(hx, by, hr, P.ink, L(foot ? 1 : 0));
+      F.hex(hx, by, hr - 0.5 * k * (foot ? 0.5 : 1), Math.floor(i / 2) % 2 === 0 ? P.ink : P.parchment, L(foot ? 2 : 1));
     }
     const fmt = (n) => (n >= 10 ? Math.round(n).toLocaleString('en-GB') : +n.toPrecision(3) + '');
-    const [, labY] = D(0, 416), [, capY] = D(0, 386);
-    const lab = (x, t) => inkText(t, 'body', 11 * k, x, labY, P.ink, { anchor: 'middle' });
+    const labY = foot ? by - hr - ls * 1.1 * k : D(0, 416)[1];
+    const capY = foot ? by + hr + ls * 0.55 * k : D(0, 386)[1];
+    const lab = (x, t) => (foot ? addText(F, t, 'body', ls * k, x, labY, P.ink, { anchor: 'middle', top: 3 })
+      : inkText(t, 'body', 11 * k, x, labY, P.ink, { anchor: 'middle' }));
     lab(lx, '0');
     if (fmt(dist / 4).length <= 3) lab(lx + len / 4, fmt(dist / 4));
     lab(lx + len / 2, fmt(dist / 2));
     lab(lx + len, fmt(dist));
-    inkText(u.name, 'body', 11 * k, lx + len / 2, capY, P.ink, { anchor: 'middle' });
+    if (foot) addText(F, u.name, 'body', ls * k, lx + len / 2, capY, P.ink, { anchor: 'middle', top: 3 });
+    else inkText(u.name, 'body', 11 * k, lx + len / 2, capY, P.ink, { anchor: 'middle' });
   }
 
   return F.collection();
@@ -515,6 +756,7 @@ export function addCatanFurniture(map, opts) {
     table = true,          // dark "table" beyond the paper
     limitPan = true,       // stop panning far off the paper
     title, subtitle,
+    key = true,            // printed key column over the eastern sea; false for none
     unit = 'leagues',      // printed scale bar unit: 'leagues' | 'miles' | 'km'
     popupClassName = 'catan-popup',
   } = opts;
@@ -536,7 +778,7 @@ export function addCatanFurniture(map, opts) {
   fillLayers('catan-sheet', [0, 1, 2]);
   map.addSource('catan-creatures', { type: 'geojson', data: buildCreaturesGeoJSON(sheet, creatures), tolerance: 0 });
   fillLayers('catan-creatures', [0, 1]);
-  map.addSource('catan-furniture', { type: 'geojson', data: buildFurnitureGeoJSON(sheet, { title, subtitle, unit }), tolerance: 0 });
+  map.addSource('catan-furniture', { type: 'geojson', data: buildFurnitureGeoJSON(sheet, { title, subtitle, unit, key }), tolerance: 0 });
   fillLayers('catan-furniture', [0, 1, 2, 3]);
 
   // Creature lore popups

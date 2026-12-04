@@ -37,7 +37,7 @@ const SHEET_MARGIN = 0.02; // fraction of the sheet's width / height on each sid
 // parchment card as the other popups. Positions are provisional.
 const CREATURES = [
   { id: 'mermaid', lngLat: [-1.15, -0.45], title: 'The Mermaid of the Western Reef', lore: 'Sailors say she sings before a storm.' },
-  { id: 'serpent', lngLat: [1.15, -0.2], title: 'The Eastern Sea Serpent', lore: 'Three humps, never four. Give it a wide berth.' },
+  { id: 'serpent', lngLat: [0.55, -0.97], title: 'The Eastern Sea Serpent', lore: 'Three humps, never four. Give it a wide berth.' },
 ];
 
 async function init() {
